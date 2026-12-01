@@ -935,6 +935,36 @@ footer { font-size: .78rem; color: var(--muted); }
     if (/interromp|interruption|ne circule|ne circulent|arr[êe]t[ée]e?s?\b|suppression|circulation arr/i.test(msg)) return "stop";
     return "info";
   }
+  /* Travaux annoncés pour des dates futures (« les dimanches 6 et 13 décembre ») : ce n'est pas une panne en cours.
+     Renvoie la 1re date (AAAA-MM-JJ) si TOUTES les dates citées sont postérieures à aujourd'hui (heure de Paris), sinon null. */
+  var MOIS = { janvier: 1, "février": 2, fevrier: 2, mars: 3, avril: 4, mai: 5, juin: 6, juillet: 7, "août": 8, aout: 8, septembre: 9, octobre: 10, novembre: 11, "décembre": 12, decembre: 12 };
+  function datesIn(msg) {
+    var td = parisNow().date, y = parseInt(td.slice(0, 4), 10), m0 = parseInt(td.slice(5, 7), 10), found = [];
+    var re = /(\d{1,2})(?:er)?((?:\s*(?:,|et|ou|au)\s*\d{1,2}(?:er)?)*)\s+(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre)/gi, m;
+    while ((m = re.exec(msg))) {
+      var mo = MOIS[m[3].toLowerCase()], yy = mo + 6 < m0 ? y + 1 : mo - 6 > m0 ? y - 1 : y;
+      (m[1] + " " + m[2]).match(/\d{1,2}/g).forEach(function (d) {
+        found.push(yy + "-" + (mo < 10 ? "0" : "") + mo + "-" + (+d < 10 ? "0" : "") + (+d));
+      });
+    }
+    return found.sort();
+  }
+  function upcomingDate(msg) {
+    var td = parisNow().date, f = datesIn(msg);
+    if (!f.length) return null;
+    if (f[0] > td) return f[0];
+    /* liste de dates dont certaines sont passées (« dimanches 6 et 13 décembre », on est le 7) : la prochaine reste à venir, sauf période en cours (« depuis… », « jusqu'au… », « du … au … ») */
+    var fut = f.filter(function (d) { return d > td; });
+    if (fut.length && f.indexOf(td) < 0 && !/jusqu|depuis|\bau\s+\d/i.test(msg)) return fut[0];
+    /* le jour même : tant que l'heure de début annoncée (« de 22h30 ») n'est pas atteinte, c'est encore « à venir » */
+    var h = /(?:\bde|[àa] partir de|d[èe]s)\s+(\d{1,2})\s*h\s*(\d{2})?/i.exec(msg);
+    if (f[0] === td && f.every(function (d) { return d >= td; }) && h) {
+      var parts = new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()), o = {};
+      parts.forEach(function (q) { o[q.type] = q.value; });
+      if (parseInt(o.hour, 10) * 60 + parseInt(o.minute, 10) < parseInt(h[1], 10) * 60 + parseInt(h[2] || "0", 10)) return td;
+    }
+    return null;
+  }
   function ageTxt(ms) {
     var m = Math.max(0, Math.round((Date.now() - ms) / 60000));
     if (m < 60) return "il y a " + m + " min";
@@ -1056,7 +1086,7 @@ footer { font-size: .78rem; color: var(--muted); }
       }
       R.alertsReadAt = Date.now(); LAST.ok = Date.now();
       $("sMetro").className = "sub";
-      var now = Date.now(), items = [], busAlerts = {}, endedRecently = [];
+      var now = Date.now(), items = [], upcoming = [], busAlerts = {}, endedRecently = [];
       (j.features || []).forEach(function (f) {
         var p = f.properties || {}, line = lineOf(p.cible);
         var feedEnd = p.heure_fin_prevue ? wallTime(p.heure_fin_prevue) : null;
@@ -1070,6 +1100,7 @@ footer { font-size: .78rem; color: var(--muted); }
           if ((line === "M1" || line === "ME1") && now - hardEnd < 2 * 3600000 && tEnd !== null) endedRecently.push({ msg: msg, end: hardEnd });
           return;
         }
+        if ((line === "M1" || line === "ME1") && kind(msg) !== "rec" && upcomingDate(msg)) { upcoming.push({ msg: msg, on: upcomingDate(msg) }); return; }
         if (line === "M1" || line === "ME1") items.push({ msg: msg, end: tEnd, start: start, kind: (function (k) { return k === "info" && p.type_perturbation === "Perturbation" ? "part" : k; })(kind(msg)), words: words(msg) });
         if (CFG.busRoutes.indexOf(line) >= 0 && kind(msg) !== "rec") { (busAlerts[line] = busAlerts[line] || []).push({ start: start, msg: raw }); }
       });
@@ -1098,6 +1129,7 @@ footer { font-size: .78rem; color: var(--muted); }
         li.textContent = (it.start ? whenTxt(it.start) + " · " : "") + short(it.msg, 140);
         ul.appendChild(li);
       }
+      function addUp() { upcoming.slice(0, 2).forEach(function (u) { var li = document.createElement("li"); li.className = "old"; li.textContent = "À venir · " + short(u.msg, 140); ul.appendChild(li); }); }
       if (!active.length) {
         var lastRec = recs[0];
         if (lastRec && lastRec.start && now - lastRec.start < 3 * 3600000) {
@@ -1117,11 +1149,12 @@ footer { font-size: .78rem; color: var(--muted); }
           $("sMetro").className = "sub quiet";
         }
         if (lastRec && lastRec.start && now - lastRec.start < 3 * 3600000) recs.slice(0, 3).forEach(function (r) { addLi(r, "rec"); });
+        addUp();
         return;
       }
       var top = active[0];
       var worst = top.kind === "slow" ? "slow" : active.some(function (x) { return x.kind === "stop"; }) ? "stop" : active.some(function (x) { return x.kind === "part"; }) ? "part" : "info";
-      var stale = top.start && !top.end && now - top.start > 24 * 3600000;
+      var stale = top.start && !top.end && now - top.start > 24 * 3600000 && datesIn(top.msg).indexOf(parisNow().date) < 0;
       var state = worst === "stop" ? "bad" : "warn";
       if (stale) state = "warn";
       R.alerts.worst = worst;
@@ -1137,6 +1170,7 @@ footer { font-size: .78rem; color: var(--muted); }
       setCard("Metro", state, pill, big, short(top.msg, 260), meta.join(" · "));
       active.slice(1, 4).forEach(function (a2) { addLi(a2, stale ? "old" : ""); });
       recs.slice(0, 2).forEach(function (r) { addLi(r, "rec"); });
+      addUp();
     }).catch(function () {
       R.alerts = null;
       $("sMetro").className = "sub";
