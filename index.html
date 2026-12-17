@@ -291,6 +291,17 @@ html.bg-glow { --pat: radial-gradient(130vw 55vh at 50vw 0, color-mix(in srgb, v
 .card-head { flex-wrap: wrap; row-gap: 4px; }
 .pill { flex-shrink: 0; max-width: 100%; }
 @media (max-width: 400px) { h2 { letter-spacing: .05em; } }
+
+/* Bandeau : séparateurs remplacés par un simple espace */
+.sep { display: inline-block; width: 1.15em; margin: 0; }
+/* Unités « min » apaisées */
+.next li .u { font-size: .74em; font-weight: 500; opacity: .62; margin-left: .22em; }
+.big small { opacity: .62; }
+/* Fond en relief : couches qui suivent l'inclinaison du téléphone */
+html.bg-grid { --pat: linear-gradient(color-mix(in srgb, var(--ink) 4.5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--ink) 4.5%, transparent) 1px, transparent 1px), linear-gradient(color-mix(in srgb, var(--ink) 3%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--ink) 3%, transparent) 1px, transparent 1px); --pat-size: 22px 22px, 22px 22px, 88px 88px, 88px 88px; --m1: 1; --m2: 1; --m3: 2.2; --m4: 2.2; }
+html.bg-dots { --pat: radial-gradient(color-mix(in srgb, var(--ink) 13%, transparent) 1px, transparent 1.6px), radial-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 2px, transparent 2.8px); --pat-size: 18px 18px, 61px 61px; --m1: 1; --m2: 2.6; }
+body::before { --ox: 0px; --oy: 0px; background-position: calc(var(--ox) + var(--px, 0px) * var(--m1, 1)) calc(var(--oy) + var(--py, 0px) * var(--m1, 1)), calc(var(--ox) + var(--px, 0px) * var(--m2, 1)) calc(var(--oy) + var(--py, 0px) * var(--m2, 1)), calc(var(--ox) + var(--px, 0px) * var(--m3, 1)) calc(var(--oy) + var(--py, 0px) * var(--m3, 1)), calc(var(--ox) + var(--px, 0px) * var(--m4, 1)) calc(var(--oy) + var(--py, 0px) * var(--m4, 1)); }
+.stk { --ox: calc(-1 * var(--stkx, 16px)); --oy: calc(-1 * var(--stky, 0px)); background-position: calc(var(--ox) + var(--px, 0px) * var(--m1, 1)) calc(var(--oy) + var(--py, 0px) * var(--m1, 1)), calc(var(--ox) + var(--px, 0px) * var(--m2, 1)) calc(var(--oy) + var(--py, 0px) * var(--m2, 1)), calc(var(--ox) + var(--px, 0px) * var(--m3, 1)) calc(var(--oy) + var(--py, 0px) * var(--m3, 1)), calc(var(--ox) + var(--px, 0px) * var(--m4, 1)) calc(var(--oy) + var(--py, 0px) * var(--m4, 1)); }
 </style>
 
 <main class="wrap">
@@ -927,7 +938,7 @@ html.bg-glow { --pat: radial-gradient(130vw 55vh at 50vw 0, color-mix(in srgb, v
         var li = document.createElement("li"), mm = mins(it.p);
         var kls = it.green ? "n-good" : it.k === "bad" ? "n-bad" : it.k === "warn" ? "n-warn" : "";
         li.className = "p-" + it.k + (it.green ? " p-first" : "");
-        li.innerHTML = '<span class="badge">' + it.p.line + '</span><b class="' + kls + '"><span class="mn">' + mm + "</span> min</b>";
+        li.innerHTML = '<span class="badge">' + it.p.line + '</span><b class="' + kls + '"><span class="mn">' + mm + "</span><small class=\"u\">min</small></b>";
         ul.appendChild(li);
       });
     } else if (R.busFail) {
@@ -1332,7 +1343,7 @@ html.bg-glow { --pat: radial-gradient(130vw 55vh at 50vw 0, color-mix(in srgb, v
       parts.push(busMin != null ? IC_BUS + NB + nb.line + (compact ? NB + ":" + NB : NB + "dans" + NB) + busMin + NB + "min" : IC_BUS + NB + (!loadedOnce ? "…" : R.busFail ? "Flux indisponible" : "Pas de bus annoncé"));
       if (busMin != null && R.busFail) parts.push("Flux" + NB + "indisponible");
       parts.push(mOld || (mAl && mAl.length) ? IC_METRO + NB + "<b>!</b>" : !R.alerts ? IC_METRO + " : alertes indisponibles" : IC_METRO + NB + "1 : " + (compact ? "RAS" : "rien d'annoncé"));
-      return parts.join('<span class="sep">·</span><wbr>');
+      return parts.join('<span class="sep"></span><wbr>');
     }
     var lh = parseFloat(getComputedStyle(sub).lineHeight) || parseFloat(getComputedStyle(sub).fontSize) * 1.5;
     function tooTall() { return sub.scrollHeight > lh * 1.5; }
@@ -1412,9 +1423,40 @@ html.bg-glow { --pat: radial-gradient(130vw 55vh at 50vw 0, color-mix(in srgb, v
     [].forEach.call(document.querySelectorAll(".fbg button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-bg") === v ? "true" : "false"); });
   }
   apply(cur);
+  /* Relief : le fond suit l'inclinaison (iOS demande une autorisation, à l'appui sur un bouton) */
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var on = false, tx = 0, ty = 0, cx = 0, cy = 0, b0 = null, g0 = 0, raf = 0, AMP = 13, root = document.documentElement;
+  function clampv(v) { return Math.max(-1, Math.min(1, v)); }
+  function tick() {
+    cx += (tx - cx) * 0.12; cy += (ty - cy) * 0.12;
+    root.style.setProperty("--px", cx.toFixed(2) + "px"); root.style.setProperty("--py", cy.toFixed(2) + "px");
+    raf = (Math.abs(tx - cx) > 0.05 || Math.abs(ty - cy) > 0.05) ? requestAnimationFrame(tick) : 0;
+  }
+  function onOri(e) {
+    if (e.beta == null || e.gamma == null) return;
+    if (b0 === null) { b0 = e.beta; g0 = e.gamma; }
+    b0 += (e.beta - b0) * 0.004; g0 += (e.gamma - g0) * 0.004;   /* se recale doucement sur la posture */
+    tx = -clampv((e.gamma - g0) / 25) * AMP; ty = -clampv((e.beta - b0) / 25) * AMP;
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function startMotion(ask) {
+    if (calm || on || typeof DeviceOrientationEvent === "undefined") return;
+    var go = function () { on = true; window.addEventListener("deviceorientation", onOri); try { localStorage.setItem("tm_motion", "1"); } catch (e) {} };
+    if (typeof DeviceOrientationEvent.requestPermission === "function") {
+      if (!ask) return;
+      DeviceOrientationEvent.requestPermission().then(function (r) { if (r === "granted") go(); }).catch(function () {});
+    } else go();
+  }
+  function relief() { return cur === "grid" || cur === "dots"; }
+  if (relief()) {
+    var seen = false; try { seen = localStorage.getItem("tm_motion") === "1"; } catch (e) {}
+    startMotion(false);
+    if (seen) document.addEventListener("touchend", function once() { document.removeEventListener("touchend", once); if (relief()) startMotion(true); }, { passive: true });
+  }
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest(".fbg button"); if (!b) return;
     cur = b.getAttribute("data-bg"); apply(cur); try { localStorage.setItem("tm_bg", cur); } catch (err) {}
+    if (relief()) startMotion(true);
   });
 })();</script>
 <script>
@@ -1460,6 +1502,7 @@ html.bg-glow { --pat: radial-gradient(130vw 55vh at 50vw 0, color-mix(in srgb, v
   function update() {
     var y = window.scrollY;
     if (!anim) { if (latched) setk(1, 1); else setk(clamp(y / P1), clamp((y - P1) / P2)); }
+    document.documentElement.style.setProperty("--stky", stk.getBoundingClientRect().top + "px");
     if (y > 1) lastAway = Date.now();
     var heads = document.querySelectorAll(".card-head");
     for (var i = 0; i < heads.length; i++) heads[i].classList.toggle("stuck", heads[i].getBoundingClientRect().top <= HC + 1 && y > 3);
