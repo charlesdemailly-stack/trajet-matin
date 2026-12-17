@@ -343,6 +343,9 @@ html { scrollbar-width: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
 html.bg-grid { --pat: linear-gradient(color-mix(in srgb, var(--pc, var(--ink)) 4.5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--pc, var(--ink)) 4.5%, transparent) 1px, transparent 1px), linear-gradient(color-mix(in srgb, var(--pc, var(--ink)) 3%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--pc, var(--ink)) 3%, transparent) 1px, transparent 1px); }
 html.bg-dots { --pat: radial-gradient(color-mix(in srgb, var(--pc, var(--ink)) 13%, transparent) 1px, transparent 1.6px), radial-gradient(color-mix(in srgb, var(--pc, var(--ink)) 9%, transparent) 2px, transparent 2.8px); }
+
+/* Bandeau fixe : le fond déborde de 24 px de chaque côté pour couvrir l'ombre des cartes qui passent dessous */
+.stk::before { content: ""; position: absolute; inset: 0 -24px; z-index: -1; pointer-events: none; background-color: var(--bg); background-image: var(--pat, none); background-size: var(--pat-size, auto); background-repeat: var(--pat-rep, repeat); background-position: calc(var(--ox) + 24px + var(--px, 0px) * var(--m1, 1)) calc(var(--oy) + var(--py, 0px) * var(--m1, 1)), calc(var(--ox) + 24px + var(--px, 0px) * var(--m2, 1)) calc(var(--oy) + var(--py, 0px) * var(--m2, 1)), calc(var(--ox) + 24px + var(--px, 0px) * var(--m3, 1)) calc(var(--oy) + var(--py, 0px) * var(--m3, 1)), calc(var(--ox) + 24px + var(--px, 0px) * var(--m4, 1)) calc(var(--oy) + var(--py, 0px) * var(--m4, 1)); }
 </style>
 
 <main class="wrap">
@@ -1526,6 +1529,7 @@ html.bg-dots { --pat: radial-gradient(color-mix(in srgb, var(--pc, var(--ink)) 1
     box = document.createElement("div"); box.className = "stickbox"; stk = document.createElement("div"); stk.className = "stk"; box.appendChild(stk);
     wrap.insertBefore(box, h); stk.appendChild(h); stk.appendChild(xp); stk.appendChild(v);
     measure(); box.classList.add("ready"); measure(); update();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!anim) { measure(); update(); } });
     new MutationObserver(function () { if (mq || anim) return; mq = requestAnimationFrame(function () { mq = 0; measure(); update(); }); }).observe(stk, { childList: true, subtree: true, characterData: true });
     setInterval(function () { if (!anim && window.scrollY < 2) measure(); }, 1500);
   }
@@ -1538,10 +1542,16 @@ html.bg-dots { --pat: radial-gradient(color-mix(in srgb, var(--pc, var(--ink)) 1
       var s0 = parseFloat(getComputedStyle(v).fontSize); v._s0 = s0;
       v.style.whiteSpace = "nowrap"; v.style.fontSize = s0 + "px";
       var w = v.scrollWidth, av = v.clientWidth; v.style.whiteSpace = "";
-      v._fit = Math.max(14.5, Math.min(s0, w ? s0 * av / w : s0));
+      v._fit = Math.max(14.5, Math.min(s0, w ? s0 * av / w * 0.985 : s0));  /* 1,5 % de marge : évite un « … » pour une fraction de pixel */
     });
   }
-  function fit(a) { items.forEach(function (v) { var s = v._s0 + (v._fit - v._s0) * a; v.style.fontSize = s + "px"; v.style.whiteSpace = a >= 1 ? "nowrap" : ""; }); }
+  function fit(a) {
+    items.forEach(function (v) {
+      var s = v._s0 + (v._fit - v._s0) * a; v.style.fontSize = s + "px"; v.style.whiteSpace = a >= 1 ? "nowrap" : "";
+      /* garde-fou : si le texte déborde encore (police arrivée après la mesure…), on réduit jusqu'à 14,5 px avant de couper */
+      if (a >= 1) for (var n = 0; n < 4 && v.scrollWidth > v.clientWidth + 1 && s > 14.5; n++) { s = Math.max(14.5, s * v.clientWidth / v.scrollWidth - 0.2); v.style.fontSize = s + "px"; }
+    });
+  }
   function setk(a, b) { k1 = a; k2 = b; stk.style.setProperty("--k1", a); stk.style.setProperty("--k2", b); fit(a); }
   function setEx(v) { box.style.setProperty("--ex", v + "px"); }
   function measure() {
