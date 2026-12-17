@@ -247,8 +247,8 @@ footer { font-size: .78rem; color: var(--muted); text-align: center; }
 body { padding-top: 0; }
 html, body { overscroll-behavior-y: none; }
 html { scroll-padding-top: calc(var(--hdr, 0px) + 8px); }
-.stickbox { position: sticky; top: 0; z-index: 50; margin: 0 -16px; padding: 0 16px; height: var(--hc, auto); margin-bottom: calc(var(--ex, 0px) - 6px); }
-.stk { position: absolute; left: 16px; right: 16px; top: 0; display: flex; flex-direction: column; gap: calc(12px - 6px * var(--k2, 0)); padding-top: calc(10px - 4px * var(--k2, 0)); padding-bottom: 6px; background: var(--bg); box-shadow: 0 7px 0 var(--bg); }
+.stickbox { position: sticky; top: 0; z-index: 50; margin: 0 -16px; padding: 0 16px; height: var(--hc, auto); margin-bottom: calc(var(--ex, 0px) - 13px); }
+.stk { position: absolute; left: 16px; right: 16px; top: 0; display: flex; flex-direction: column; gap: calc(12px - 6px * var(--k2, 0)); padding-top: calc(10px - 4px * var(--k2, 0)); padding-bottom: 13px; background-color: var(--bg); background-image: var(--pat, none); background-size: var(--pat-size, auto); background-repeat: var(--pat-rep, repeat); background-position: calc(-1 * var(--stkx, 16px)) 0; }
 .stickbox:not(.ready) { position: static; height: auto; margin: 0; padding: 0; } .stickbox:not(.ready) .stk { position: static; }
 .stk header { justify-content: center; }
 .stk #when { font-size: calc(.88rem - .08rem * var(--k2, 0)); text-align: center; }
@@ -262,9 +262,31 @@ body:not(.loaded) .verdict { background: var(--off-bg) !important; color: var(--
 .stk .v-sub { margin-top: calc(8px - 3px * var(--k2, 0)); }
 .card-head { position: sticky; top: var(--hdr, 0px); z-index: 20; margin: -14px -16px 0; padding: 10px 16px 8px; background: var(--surface); border-radius: 13px 13px 0 0; }
 .card-head.stuck { margin-left: -17px; margin-right: -17px; padding-left: 17px; padding-right: 17px; border-radius: 0; box-shadow: 0 1px 0 var(--line); background-repeat: no-repeat;
-  background-image: radial-gradient(circle at 14px 14px, var(--surface) 13px, var(--line) 13px 14px, var(--bg) 14px), radial-gradient(circle at 0 14px, var(--surface) 13px, var(--line) 13px 14px, var(--bg) 14px), linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line)), linear-gradient(var(--surface), var(--surface));
-  background-position: 0 0, 100% 0, 0 14px, 100% 14px, 14px 0, 0 0;
-  background-size: 14px 14px, 14px 14px, 1px calc(100% - 14px), 1px calc(100% - 14px), calc(100% - 28px) 1px, 100% 100%; }
+  background-image: radial-gradient(circle at 14px 14px, var(--surface) 14px, var(--bg) 14px), radial-gradient(circle at 0 14px, var(--surface) 14px, var(--bg) 14px), linear-gradient(var(--surface), var(--surface));
+  background-position: 0 0, 100% 0, 0 0;
+  background-size: 14px 14px, 14px 14px, 100% 100%; }
+
+/* ---------- Retouches cosmétiques ---------- */
+:root { --gap: 14px; }
+.wrap { gap: var(--gap); } .grid { gap: var(--gap); }
+.card { border-color: transparent; border-radius: 16px; box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 6px 18px rgba(16,24,40,.05); }
+@media (prefers-color-scheme: dark) { .card { border-color: rgba(255,255,255,.05); box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 22px rgba(0,0,0,.28); } }
+.verdict { border-radius: 16px; }
+h2 { letter-spacing: .09em; font-size: .76rem; color: color-mix(in srgb, var(--muted) 85%, var(--surface)); }
+.big small { font-weight: 500; opacity: .75; margin-left: .08em; }
+.pill { font-size: .74rem; }
+.v-sub { text-align: center; }
+@media (prefers-reduced-motion: no-preference) { .card { animation: cardin .45s ease both; } .grid .card:nth-child(2) { animation-delay: .06s; } .grid .card:nth-child(3) { animation-delay: .12s; } .grid .card:nth-child(4) { animation-delay: .18s; } }
+@keyframes cardin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* ---------- Fonds d'écran au choix (fixes : les cartes défilent par-dessus) ---------- */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: var(--pat, none); background-size: var(--pat-size, auto); background-repeat: var(--pat-rep, repeat); }
+html.bg-grid { --pat: linear-gradient(color-mix(in srgb, var(--ink) 4.5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--ink) 4.5%, transparent) 1px, transparent 1px); --pat-size: 22px 22px; }
+html.bg-dots { --pat: radial-gradient(color-mix(in srgb, var(--ink) 13%, transparent) 1px, transparent 1.6px); --pat-size: 18px 18px; }
+html.bg-glow { --pat: radial-gradient(130vw 55vh at 50vw 0, color-mix(in srgb, var(--accent) 9%, var(--bg)) 0, var(--bg) 75%); --pat-size: 100vw 100vh; --pat-rep: no-repeat; }
+.fbg { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.fbg > span { margin-right: 2px; }
+.fbg button { min-height: 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--muted); font: inherit; font-size: .74rem; -webkit-appearance: none; appearance: none; }
+.fbg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); border-color: color-mix(in srgb, var(--ink) 35%, var(--line)); font-weight: 600; }
 </style>
 
 <main class="wrap">
@@ -343,6 +365,7 @@ body:not(.loaded) .verdict { background: var(--off-bg) !important; color: var(--
       <dt>Bus</dt><dd><span class="clock" id="kBus"></span></dd><dd class="src">Ilévia · temps réel · arrêt Chaufour, lignes 86, 88, L5, L91</dd>
       <dt>Métro</dt><dd><span class="clock" id="kMetro"></span></dd><dd class="src">Alertes MEL · une panne très récente peut ne pas y figurer encore</dd>
     </dl></div>
+    <div class="fbg" role="group" aria-label="Fond d'écran"><span>Fond</span><button type="button" data-bg="none">Aucun</button><button type="button" data-bg="grid">Quadrillage</button><button type="button" data-bg="dots">Points</button><button type="button" data-bg="glow">Lueur</button></div>
   </footer>
 </main>
 
@@ -1377,7 +1400,19 @@ body:not(.loaded) .verdict { background: var(--off-bg) !important; color: var(--
 })();
 </script>
 
-<script>setTimeout(function () { document.body.classList.add("loaded"); }, 4000);</script>
+<script>setTimeout(function () { document.body.classList.add("loaded"); }, 4000);
+(function () {
+  var cur = "none"; try { cur = localStorage.getItem("tm_bg") || "none"; } catch (e) {}
+  function apply(v) {
+    var h = document.documentElement; ["grid", "dots", "glow"].forEach(function (n) { h.classList.toggle("bg-" + n, v === n); });
+    [].forEach.call(document.querySelectorAll(".fbg button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-bg") === v ? "true" : "false"); });
+  }
+  apply(cur);
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".fbg button"); if (!b) return;
+    cur = b.getAttribute("data-bg"); apply(cur); try { localStorage.setItem("tm_bg", cur); } catch (err) {}
+  });
+})();</script>
 <script>
 /* Bandeau d'alerte fixe : se comprime en deux temps au défilement, reste comprimé au retour en haut ;
    un nouveau geste (tirer vers le bas depuis le haut) le redéploie en douceur. Les titres de cartes restent accrochés dessous. */
@@ -1415,7 +1450,7 @@ body:not(.loaded) .verdict { background: var(--off-bg) !important; color: var(--
     fitInit(); vm.style.minHeight = "0"; setk(0, 0); var vh0 = vm.offsetHeight; setk(1, 1); var vh1 = vm.offsetHeight; vm.style.minHeight = "";
     stk.style.setProperty("--vh0", vh0 + "px"); stk.style.setProperty("--vh1", vh1 + "px");
     setk(0, 0); HF = stk.getBoundingClientRect().height; setk(1, 1); HC = stk.getBoundingClientRect().height; S = Math.max(0, HF - HC); setk(a, b);
-    box.style.setProperty("--hc", HC + "px"); document.documentElement.style.setProperty("--hdr", (HC + 7) + "px");
+    box.style.setProperty("--hc", HC + "px"); document.documentElement.style.setProperty("--stkx", stk.getBoundingClientRect().left + "px"); document.documentElement.style.setProperty("--hdr", (HC - 0.5) + "px");
     if (!anim) setEx(latched ? 0 : S);
   }
   function update() {
@@ -1423,7 +1458,7 @@ body:not(.loaded) .verdict { background: var(--off-bg) !important; color: var(--
     if (!anim) { if (latched) setk(1, 1); else setk(clamp(y / P1), clamp((y - P1) / P2)); }
     if (y > 1) lastAway = Date.now();
     var heads = document.querySelectorAll(".card-head");
-    for (var i = 0; i < heads.length; i++) heads[i].classList.toggle("stuck", heads[i].getBoundingClientRect().top <= HC + 8 && y > 3);
+    for (var i = 0; i < heads.length; i++) heads[i].classList.toggle("stuck", heads[i].getBoundingClientRect().top <= HC + 1 && y > 3);
     clearTimeout(tmr); tmr = setTimeout(rest, 160);
   }
   function rest() {
