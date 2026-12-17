@@ -238,7 +238,8 @@ footer { font-size: .78rem; color: var(--muted); text-align: center; }
 #fToggle svg { transition: transform .2s ease; } #fToggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { #fToggle svg { transition: none; } }
 .fdetail { display: grid; grid-template-columns: auto auto 1fr; gap: 6px 12px; margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); text-align: left; align-items: baseline; }
-.fdetail[hidden] { display: none; }
+.fwrap { overflow: hidden; transition: height .26s ease, opacity .2s ease; } .fwrap[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .fwrap { transition: none; } }
 .fdetail dt { font-weight: 700; color: var(--ink); } .fdetail dd { margin: 0; } .fdetail .src { min-width: 0; }
 @media (prefers-reduced-motion: no-preference) { .verdict, .card { transition: background-color .25s; } }
 </style>
@@ -313,12 +314,12 @@ footer { font-size: .78rem; color: var(--muted); text-align: center; }
 
   <footer>
     <p class="fline"><span class="fdot" id="fDot" aria-hidden="true"></span><span id="fState">Données</span> · <span class="clock" id="kPage"></span> · <button id="refresh" type="button" aria-label="Actualiser" title="Actualiser"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.2 8A6.2 6.2 0 1 1 12.3 3.55"/><path d="M14.3 1.5v3.7h-3.7"/></svg><span>actualiser</span></button> <button id="fToggle" type="button" aria-expanded="false" aria-controls="fDetail" aria-label="Détail des sources"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></button></p>
-    <dl class="fdetail" id="fDetail" hidden>
+    <div class="fwrap" id="fDetail" hidden><dl class="fdetail">
       <dt>Météo</dt><dd><span class="clock" id="kMeteo"></span></dd><dd class="src">Open-Meteo</dd>
       <dt>Vélo</dt><dd><span class="clock" id="kVlille"></span></dd><dd class="src">V'Lille · station Rue du Parc</dd>
       <dt>Bus</dt><dd><span class="clock" id="kBus"></span></dd><dd class="src">Ilévia · temps réel · arrêt Chaufour, lignes 86, 88, L5, L91</dd>
       <dt>Métro</dt><dd><span class="clock" id="kMetro"></span></dd><dd class="src">Alertes MEL · une panne très récente peut ne pas y figurer encore</dd>
-    </dl>
+    </dl></div>
   </footer>
 </main>
 
@@ -1323,10 +1324,26 @@ footer { font-size: .78rem; color: var(--muted); text-align: center; }
   });
   setInterval(function () { if (!document.hidden) renderClocks(); }, 15000);
   $("refresh").addEventListener("click", refresh);
-  $("fToggle").addEventListener("click", function () { var o = this.getAttribute("aria-expanded") !== "true"; this.setAttribute("aria-expanded", o); $("fDetail").hidden = !o;
-    if (o) { var d = $("fDetail"), calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var reveal = function () { var over = d.getBoundingClientRect().bottom - window.innerHeight + 16; if (over > 0) window.scrollBy({ top: over, behavior: calm ? "auto" : "smooth" }); };
-      setTimeout(reveal, 60); setTimeout(reveal, 450); } });
+  $("fToggle").addEventListener("click", function () {
+    var d = $("fDetail"), open = this.getAttribute("aria-expanded") !== "true", calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.setAttribute("aria-expanded", open);
+    clearTimeout(d._t);
+    var reveal = function () { var over = d.getBoundingClientRect().bottom - window.innerHeight + 16; if (over > 0) window.scrollBy({ top: over, behavior: calm ? "auto" : "smooth" }); };
+    if (open) {
+      d.hidden = false;
+      if (!calm) {
+        var h = d.scrollHeight; d.style.height = "0px"; d.style.opacity = "0"; void d.offsetHeight;
+        d.style.height = h + "px"; d.style.opacity = "1";
+        d._t = setTimeout(function () { d.style.height = ""; d.style.opacity = ""; }, 300);
+      }
+      setTimeout(reveal, calm ? 60 : 300); setTimeout(reveal, 700);
+    } else if (calm) { d.hidden = true; }
+    else {
+      d.style.height = d.scrollHeight + "px"; void d.offsetHeight;
+      d.style.height = "0px"; d.style.opacity = "0";
+      d._t = setTimeout(function () { d.hidden = true; d.style.height = ""; d.style.opacity = ""; }, 300);
+    }
+  });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
   setInterval(function () { if (!document.hidden) refresh(); }, CFG.refreshMs);
   window.addEventListener("resize", function () { fitMeteoTitle(); verdict(); fitHeads(); fixLeads(); fixRangeLeads(); fixTempLeads(); });
