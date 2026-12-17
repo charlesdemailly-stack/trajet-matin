@@ -282,7 +282,6 @@ h2 { min-width: 0; letter-spacing: .09em; font-size: .76rem; color: color-mix(in
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: var(--pat, none); background-size: var(--pat-size, auto); background-repeat: var(--pat-rep, repeat); }
 html.bg-grid { --pat: linear-gradient(color-mix(in srgb, var(--ink) 4.5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--ink) 4.5%, transparent) 1px, transparent 1px); --pat-size: 22px 22px; }
 html.bg-dots { --pat: radial-gradient(color-mix(in srgb, var(--ink) 13%, transparent) 1px, transparent 1.6px); --pat-size: 18px 18px; }
-html.bg-glow { --pat: radial-gradient(130vw 55vh at 50vw 0, color-mix(in srgb, var(--accent) 9%, var(--bg)) 0, var(--bg) 75%); --pat-size: 100vw 100vh; --pat-rep: no-repeat; }
 .fbg { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
 .fbg > span { margin-right: 2px; }
 .fbg button { min-height: 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--muted); font: inherit; font-size: .74rem; -webkit-appearance: none; appearance: none; }
@@ -302,6 +301,9 @@ html.bg-grid { --pat: linear-gradient(color-mix(in srgb, var(--ink) 4.5%, transp
 html.bg-dots { --pat: radial-gradient(color-mix(in srgb, var(--ink) 13%, transparent) 1px, transparent 1.6px), radial-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 2px, transparent 2.8px); --pat-size: 18px 18px, 61px 61px; --m1: 1; --m2: 2.6; }
 body::before { --ox: 0px; --oy: 0px; background-position: calc(var(--ox) + var(--px, 0px) * var(--m1, 1)) calc(var(--oy) + var(--py, 0px) * var(--m1, 1)), calc(var(--ox) + var(--px, 0px) * var(--m2, 1)) calc(var(--oy) + var(--py, 0px) * var(--m2, 1)), calc(var(--ox) + var(--px, 0px) * var(--m3, 1)) calc(var(--oy) + var(--py, 0px) * var(--m3, 1)), calc(var(--ox) + var(--px, 0px) * var(--m4, 1)) calc(var(--oy) + var(--py, 0px) * var(--m4, 1)); }
 .stk { --ox: calc(-1 * var(--stkx, 16px)); --oy: calc(-1 * var(--stky, 0px)); background-position: calc(var(--ox) + var(--px, 0px) * var(--m1, 1)) calc(var(--oy) + var(--py, 0px) * var(--m1, 1)), calc(var(--ox) + var(--px, 0px) * var(--m2, 1)) calc(var(--oy) + var(--py, 0px) * var(--m2, 1)), calc(var(--ox) + var(--px, 0px) * var(--m3, 1)) calc(var(--oy) + var(--py, 0px) * var(--m3, 1)), calc(var(--ox) + var(--px, 0px) * var(--m4, 1)) calc(var(--oy) + var(--py, 0px) * var(--m4, 1)); }
+
+html.bg-cross { --pat: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='26'%20height='26'%3E%3Cpath%20d='M9.5%2013h7M13%209.5v7'%20stroke='rgba(16,24,40,.17)'%20stroke-width='1.2'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='78'%20height='78'%3E%3Cpath%20d='M33%2039h12M39%2033v12M6%2013h8M10%209v8'%20stroke='rgba(16,24,40,.11)'%20stroke-width='1.4'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"); --pat-size: 26px 26px, 78px 78px; --m1: 1; --m2: 2.6; }
+@media (prefers-color-scheme: dark) { html.bg-cross { --pat: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='26'%20height='26'%3E%3Cpath%20d='M9.5%2013h7M13%209.5v7'%20stroke='rgba(255,255,255,.15)'%20stroke-width='1.2'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='78'%20height='78'%3E%3Cpath%20d='M33%2039h12M39%2033v12M6%2013h8M10%209v8'%20stroke='rgba(255,255,255,.09)'%20stroke-width='1.4'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"); --pat-size: 26px 26px, 78px 78px; --m1: 1; --m2: 2.6; } }
 </style>
 
 <main class="wrap">
@@ -380,7 +382,7 @@ body::before { --ox: 0px; --oy: 0px; background-position: calc(var(--ox) + var(-
       <dt>Bus</dt><dd><span class="clock" id="kBus"></span></dd><dd class="src">Ilévia · temps réel · arrêt Chaufour, lignes 86, 88, L5, L91</dd>
       <dt>Métro</dt><dd><span class="clock" id="kMetro"></span></dd><dd class="src">Alertes MEL · une panne très récente peut ne pas y figurer encore</dd>
     </dl></div>
-    <div class="fbg" role="group" aria-label="Fond d'écran"><span>Fond</span><button type="button" data-bg="none">Aucun</button><button type="button" data-bg="grid">Quadrillage</button><button type="button" data-bg="dots">Points</button><button type="button" data-bg="glow">Lueur</button></div>
+    <div class="fbg" role="group" aria-label="Fond d'écran"><span>Fond</span><button type="button" data-bg="none">Aucun</button><button type="button" data-bg="grid">Quadrillage</button><button type="button" data-bg="dots">Points</button><button type="button" data-bg="cross">Croix</button></div>
   </footer>
 </main>
 
@@ -1419,7 +1421,7 @@ body::before { --ox: 0px; --oy: 0px; background-position: calc(var(--ox) + var(-
 (function () {
   var cur = "none"; try { cur = localStorage.getItem("tm_bg") || "none"; } catch (e) {}
   function apply(v) {
-    var h = document.documentElement; ["grid", "dots", "glow"].forEach(function (n) { h.classList.toggle("bg-" + n, v === n); });
+    var h = document.documentElement; ["grid", "dots", "cross"].forEach(function (n) { h.classList.toggle("bg-" + n, v === n); });
     [].forEach.call(document.querySelectorAll(".fbg button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-bg") === v ? "true" : "false"); });
   }
   apply(cur);
@@ -1447,7 +1449,7 @@ body::before { --ox: 0px; --oy: 0px; background-position: calc(var(--ox) + var(-
       DeviceOrientationEvent.requestPermission().then(function (r) { if (r === "granted") go(); }).catch(function () {});
     } else go();
   }
-  function relief() { return cur === "grid" || cur === "dots"; }
+  function relief() { return cur === "grid" || cur === "dots" || cur === "cross"; }
   if (relief()) {
     var seen = false; try { seen = localStorage.getItem("tm_motion") === "1"; } catch (e) {}
     startMotion(false);
