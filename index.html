@@ -267,8 +267,8 @@ body:not(.loaded) .verdict { background: var(--off-bg) !important; color: var(--
   background-size: 14px 14px, 14px 14px, 100% 100%; }
 
 /* ---------- Retouches cosmétiques ---------- */
-:root { --gap: 14px; }
-.wrap { gap: var(--gap); } .grid { gap: var(--gap); }
+:root { --cgap: 14px; }
+.wrap { gap: var(--cgap); } .grid { gap: var(--cgap); }
 .card { border-color: transparent; border-radius: 16px; box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 6px 18px rgba(16,24,40,.05); }
 @media (prefers-color-scheme: dark) { .card { border-color: rgba(255,255,255,.05); box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 22px rgba(0,0,0,.28); } }
 .verdict { border-radius: 16px; }
@@ -346,6 +346,10 @@ html.bg-dots { --pat: radial-gradient(color-mix(in srgb, var(--pc, var(--ink)) 1
 
 /* Bandeau fixe : le fond déborde de 24 px de chaque côté pour couvrir l'ombre des cartes qui passent dessous */
 .stk::before { content: ""; position: absolute; inset: 0 -24px; z-index: -1; pointer-events: none; background-color: var(--bg); background-image: var(--pat, none); background-size: var(--pat-size, auto); background-repeat: var(--pat-rep, repeat); background-position: calc(var(--ox) + 24px + var(--px, 0px) * var(--m1, 1)) calc(var(--oy) + var(--py, 0px) * var(--m1, 1)), calc(var(--ox) + 24px + var(--px, 0px) * var(--m2, 1)) calc(var(--oy) + var(--py, 0px) * var(--m2, 1)), calc(var(--ox) + 24px + var(--px, 0px) * var(--m3, 1)) calc(var(--oy) + var(--py, 0px) * var(--m3, 1)), calc(var(--ox) + 24px + var(--px, 0px) * var(--m4, 1)) calc(var(--oy) + var(--py, 0px) * var(--m4, 1)); }
+
+#vSub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#vSub .sep { margin: 0; }
+#vSub.tight .sep { width: .5em; }
 </style>
 
 <main class="wrap">
@@ -1388,10 +1392,10 @@ html.bg-dots { --pat: radial-gradient(color-mix(in srgb, var(--pc, var(--ink)) 1
       parts.push(busMin != null ? IC_BUS + NB + nb.line + (compact ? NB + ":" + NB : NB + "dans" + NB) + busMin + NB + "min" : IC_BUS + NB + (!loadedOnce ? "…" : R.busFail ? "Flux indisponible" : "Pas de bus annoncé"));
       if (busMin != null && R.busFail) parts.push("Flux" + NB + "indisponible");
       parts.push(mOld || (mAl && mAl.length) ? IC_METRO + NB + "<b>!</b>" : !R.alerts ? IC_METRO + " : alertes indisponibles" : IC_METRO + NB + "1 : " + (compact ? "RAS" : "rien d'annoncé"));
-      return parts.join('<span class="sep"></span><wbr>');
+      return parts.join('<span class="sep"></span>');
     }
     var lh = parseFloat(getComputedStyle(sub).lineHeight) || parseFloat(getComputedStyle(sub).fontSize) * 1.5;
-    function tooTall() { return sub.scrollHeight > lh * 1.5; }
+    function tooTall() { return sub.scrollWidth > sub.clientWidth + 0.5; }
     sub.style.setProperty("--gap", ".25em");
     sub.innerHTML = build(false);
     var compact = false;
@@ -1554,7 +1558,18 @@ html.bg-dots { --pat: radial-gradient(color-mix(in srgb, var(--pc, var(--ink)) 1
   }
   function setk(a, b) { k1 = a; k2 = b; stk.style.setProperty("--k1", a); stk.style.setProperty("--k2", b); fit(a); }
   function setEx(v) { box.style.setProperty("--ex", v + "px"); }
+  /* Ligne du bas : toujours sur une seule ligne ; d'abord on resserre les espaces, puis on réduit la police jusqu'à 12,5 px */
+  function fitSub() {
+    var el = document.getElementById("vSub"); if (!el) return;
+    el.style.fontSize = ""; el.classList.remove("tight");
+    if (el.scrollWidth <= el.clientWidth + 0.5) return;
+    el.classList.add("tight");
+    if (el.scrollWidth <= el.clientWidth + 0.5) return;
+    var base = parseFloat(getComputedStyle(el).fontSize);
+    el.style.fontSize = Math.max(12.5, base * el.clientWidth / el.scrollWidth * 0.98) + "px";
+  }
   function measure() {
+    fitSub();
     var vm = $q(".v-main"), a = k1, b = k2;
     fitInit(); vm.style.minHeight = "0"; setk(0, 0); var vh0 = vm.offsetHeight; setk(1, 1); var vh1 = vm.offsetHeight; vm.style.minHeight = "";
     stk.style.setProperty("--vh0", vh0 + "px"); stk.style.setProperty("--vh1", vh1 + "px");
