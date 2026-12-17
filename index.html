@@ -1323,7 +1323,10 @@ footer { font-size: .78rem; color: var(--muted); text-align: center; }
   });
   setInterval(function () { if (!document.hidden) renderClocks(); }, 15000);
   $("refresh").addEventListener("click", refresh);
-  $("fToggle").addEventListener("click", function () { var o = this.getAttribute("aria-expanded") !== "true"; this.setAttribute("aria-expanded", o); $("fDetail").hidden = !o; });
+  $("fToggle").addEventListener("click", function () { var o = this.getAttribute("aria-expanded") !== "true"; this.setAttribute("aria-expanded", o); $("fDetail").hidden = !o;
+    if (o) { var d = $("fDetail"), calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var reveal = function () { var over = d.getBoundingClientRect().bottom - window.innerHeight + 16; if (over > 0) window.scrollBy({ top: over, behavior: calm ? "auto" : "smooth" }); };
+      setTimeout(reveal, 60); setTimeout(reveal, 450); } });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
   setInterval(function () { if (!document.hidden) refresh(); }, CFG.refreshMs);
   window.addEventListener("resize", function () { fitMeteoTitle(); verdict(); fitHeads(); fixLeads(); fixRangeLeads(); fixTempLeads(); });
