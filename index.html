@@ -248,7 +248,7 @@ body { padding-top: 0; }
 html, body { overscroll-behavior-y: none; }
 html { scroll-padding-top: calc(var(--hdr, 0px) + 8px); }
 .stickbox { position: sticky; top: 0; z-index: 50; margin: 0 -16px; padding: 0 16px; height: var(--hc, auto); margin-bottom: calc(var(--ex, 0px) - 6px); }
-.stk { position: absolute; left: 16px; right: 16px; top: 0; display: flex; flex-direction: column; gap: calc(12px - 6px * var(--k2, 0)); padding-top: calc(10px - 4px * var(--k2, 0)); padding-bottom: 6px; background: var(--bg); box-shadow: 0 6px 0 var(--bg); }
+.stk { position: absolute; left: 16px; right: 16px; top: 0; display: flex; flex-direction: column; gap: calc(12px - 6px * var(--k2, 0)); padding-top: calc(10px - 4px * var(--k2, 0)); padding-bottom: 6px; background: var(--bg); box-shadow: 0 7px 0 var(--bg); }
 .stickbox:not(.ready) { position: static; height: auto; margin: 0; padding: 0; } .stickbox:not(.ready) .stk { position: static; }
 .stk header { justify-content: center; }
 .stk #when { font-size: calc(.88rem - .08rem * var(--k2, 0)); text-align: center; }
@@ -256,6 +256,9 @@ html { scroll-padding-top: calc(var(--hdr, 0px) + 8px); }
 .stk .verdict { padding: calc(16px - 7px * var(--k2, 0)) 18px calc(16px - 8px * var(--k2, 0)); }
 .stk .v-main { min-height: calc(var(--vh1, 0px) + (var(--vh0, 0px) - var(--vh1, 0px)) * (1 - var(--k2, 0))); }
 .stk .v-main .vl, .stk .v-main.fit1 { overflow: hidden; text-overflow: ellipsis; padding-bottom: .04em; }
+.verdict > *, #when { transition: opacity .3s ease; }
+body:not(.loaded) #when, body:not(.loaded) .verdict > * { opacity: 0; }
+body:not(.loaded) .verdict { background: var(--off-bg) !important; color: var(--off) !important; }
 .stk .v-sub { margin-top: calc(8px - 3px * var(--k2, 0)); }
 .card-head { position: sticky; top: var(--hdr, 0px); z-index: 20; margin: -14px -16px 0; padding: 10px 16px 8px; background: var(--surface); border-radius: 13px 13px 0 0; }
 .card-head.stuck { margin-left: -17px; margin-right: -17px; padding-left: 17px; padding-right: 17px; border-radius: 0; box-shadow: 0 1px 0 var(--line); background-repeat: no-repeat;
@@ -1327,6 +1330,7 @@ html { scroll-padding-top: calc(var(--hdr, 0px) + 8px); }
       renderClocks();
       renderWindCard();
       renderWhen(new Date());
+      requestAnimationFrame(function () { document.body.classList.add("loaded"); });
     }).then(function () { busy = false; $("refresh").classList.remove("spin"); $("refresh").removeAttribute("aria-busy"); });
   }
   /* Bouton du widget de comparaison (temporaire) : wToggle */
@@ -1373,6 +1377,7 @@ html { scroll-padding-top: calc(var(--hdr, 0px) + 8px); }
 })();
 </script>
 
+<script>setTimeout(function () { document.body.classList.add("loaded"); }, 4000);</script>
 <script>
 /* Bandeau d'alerte fixe : se comprime en deux temps au défilement, reste comprimé au retour en haut ;
    un nouveau geste (tirer vers le bas depuis le haut) le redéploie en douceur. Les titres de cartes restent accrochés dessous. */
@@ -1409,8 +1414,8 @@ html { scroll-padding-top: calc(var(--hdr, 0px) + 8px); }
     var vm = $q(".v-main"), a = k1, b = k2;
     fitInit(); vm.style.minHeight = "0"; setk(0, 0); var vh0 = vm.offsetHeight; setk(1, 1); var vh1 = vm.offsetHeight; vm.style.minHeight = "";
     stk.style.setProperty("--vh0", vh0 + "px"); stk.style.setProperty("--vh1", vh1 + "px");
-    setk(0, 0); HF = stk.offsetHeight; setk(1, 1); HC = stk.offsetHeight; S = Math.max(0, HF - HC); setk(a, b);
-    box.style.setProperty("--hc", HC + "px"); document.documentElement.style.setProperty("--hdr", (HC + 6) + "px");
+    setk(0, 0); HF = stk.getBoundingClientRect().height; setk(1, 1); HC = stk.getBoundingClientRect().height; S = Math.max(0, HF - HC); setk(a, b);
+    box.style.setProperty("--hc", HC + "px"); document.documentElement.style.setProperty("--hdr", (HC + 7) + "px");
     if (!anim) setEx(latched ? 0 : S);
   }
   function update() {
@@ -1418,7 +1423,7 @@ html { scroll-padding-top: calc(var(--hdr, 0px) + 8px); }
     if (!anim) { if (latched) setk(1, 1); else setk(clamp(y / P1), clamp((y - P1) / P2)); }
     if (y > 1) lastAway = Date.now();
     var heads = document.querySelectorAll(".card-head");
-    for (var i = 0; i < heads.length; i++) heads[i].classList.toggle("stuck", heads[i].getBoundingClientRect().top <= HC + 7 && y > 3);
+    for (var i = 0; i < heads.length; i++) heads[i].classList.toggle("stuck", heads[i].getBoundingClientRect().top <= HC + 8 && y > 3);
     clearTimeout(tmr); tmr = setTimeout(rest, 160);
   }
   function rest() {
