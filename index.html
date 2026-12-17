@@ -304,6 +304,12 @@ body::before { --ox: 0px; --oy: 0px; background-position: calc(var(--ox) + var(-
 
 html.bg-cross { --pat: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='26'%20height='26'%3E%3Cpath%20d='M9.5%2013h7M13%209.5v7'%20stroke='rgba(16,24,40,.17)'%20stroke-width='1.2'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='78'%20height='78'%3E%3Cpath%20d='M33%2039h12M39%2033v12M6%2013h8M10%209v8'%20stroke='rgba(16,24,40,.11)'%20stroke-width='1.4'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"); --pat-size: 26px 26px, 78px 78px; --m1: 1; --m2: 2.6; }
 @media (prefers-color-scheme: dark) { html.bg-cross { --pat: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='26'%20height='26'%3E%3Cpath%20d='M9.5%2013h7M13%209.5v7'%20stroke='rgba(255,255,255,.15)'%20stroke-width='1.2'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='78'%20height='78'%3E%3Cpath%20d='M33%2039h12M39%2033v12M6%2013h8M10%209v8'%20stroke='rgba(255,255,255,.09)'%20stroke-width='1.4'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"); --pat-size: 26px 26px, 78px 78px; --m1: 1; --m2: 2.6; } }
+
+/* Relief : titres, pastilles et ombres des cartes suivent légèrement l'inclinaison */
+.card-head h2 { transform: translate3d(calc(var(--px, 0px) * .2), calc(var(--py, 0px) * .2), 0); }
+.card-head .pill { transform: translate3d(calc(var(--px, 0px) * .32), calc(var(--py, 0px) * .32), 0); }
+.card { box-shadow: 0 1px 2px rgba(16,24,40,.06), calc(var(--px, 0px) * .5) calc(6px + var(--py, 0px) * .5) 18px rgba(16,24,40,.05); }
+@media (prefers-color-scheme: dark) { .card { box-shadow: 0 1px 2px rgba(0,0,0,.4), calc(var(--px, 0px) * .5) calc(8px + var(--py, 0px) * .5) 22px rgba(0,0,0,.28); } }
 </style>
 
 <main class="wrap">
@@ -1449,6 +1455,7 @@ html.bg-cross { --pat: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org
       DeviceOrientationEvent.requestPermission().then(function (r) { if (r === "granted") go(); }).catch(function () {});
     } else go();
   }
+  function stopMotion() { if (!on) return; on = false; window.removeEventListener("deviceorientation", onOri); b0 = null; tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(tick); }
   function relief() { return cur === "grid" || cur === "dots" || cur === "cross"; }
   if (relief()) {
     var seen = false; try { seen = localStorage.getItem("tm_motion") === "1"; } catch (e) {}
@@ -1458,7 +1465,7 @@ html.bg-cross { --pat: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest(".fbg button"); if (!b) return;
     cur = b.getAttribute("data-bg"); apply(cur); try { localStorage.setItem("tm_bg", cur); } catch (err) {}
-    if (relief()) startMotion(true);
+    if (relief()) startMotion(true); else stopMotion();
   });
 })();</script>
 <script>
