@@ -272,7 +272,7 @@ body:not(.loaded) .verdict { background: var(--off-bg) !important; color: var(--
 .card { border-color: transparent; border-radius: 16px; box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 6px 18px rgba(16,24,40,.05); }
 @media (prefers-color-scheme: dark) { .card { border-color: rgba(255,255,255,.05); box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 22px rgba(0,0,0,.28); } }
 .verdict { border-radius: 16px; }
-h2 { letter-spacing: .09em; font-size: .76rem; color: color-mix(in srgb, var(--muted) 85%, var(--surface)); }
+h2 { min-width: 0; letter-spacing: .09em; font-size: .76rem; color: color-mix(in srgb, var(--muted) 85%, var(--surface)); }
 .big small { font-weight: 500; opacity: .75; margin-left: .08em; }
 .pill { font-size: .74rem; }
 .v-sub { text-align: center; }
@@ -287,6 +287,10 @@ html.bg-glow { --pat: radial-gradient(130vw 55vh at 50vw 0, color-mix(in srgb, v
 .fbg > span { margin-right: 2px; }
 .fbg button { min-height: 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--muted); font: inherit; font-size: .74rem; -webkit-appearance: none; appearance: none; }
 .fbg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); border-color: color-mix(in srgb, var(--ink) 35%, var(--line)); font-weight: 600; }
+/* Titre + pastille : ne jamais déborder de la carte */
+.card-head { flex-wrap: wrap; row-gap: 4px; }
+.pill { flex-shrink: 0; max-width: 100%; }
+@media (max-width: 400px) { h2 { letter-spacing: .05em; } }
 </style>
 
 <main class="wrap">
