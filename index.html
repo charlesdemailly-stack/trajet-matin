@@ -314,6 +314,35 @@ html.bg-cross { --pat: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org
 /* Titre accroché : les coins arrondis laissent voir le fond d'écran (motif compris) */
 .card-head.stuck { isolation: isolate; background-color: var(--bg); background-image: var(--pat, none); background-size: var(--pat-size, auto); background-repeat: var(--pat-rep, repeat); background-position: calc(var(--ox) + var(--px, 0px) * var(--m1, 1)) calc(var(--oy) + var(--py, 0px) * var(--m1, 1)), calc(var(--ox) + var(--px, 0px) * var(--m2, 1)) calc(var(--oy) + var(--py, 0px) * var(--m2, 1)), calc(var(--ox) + var(--px, 0px) * var(--m3, 1)) calc(var(--oy) + var(--py, 0px) * var(--m3, 1)), calc(var(--ox) + var(--px, 0px) * var(--m4, 1)) calc(var(--oy) + var(--py, 0px) * var(--m4, 1)); }
 .card-head.stuck::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--surface); border-radius: 14px 14px 0 0; }
+
+/* Nuancier : teinte du fond et du motif */
+html.t-violet.t-violet { --tc: hsl(262, 55%, 55%); --pc: hsl(262, 45%, 35%); --bg: color-mix(in srgb, #eef1f5 90%, var(--tc) 10%); }
+@media (prefers-color-scheme: dark) { html.t-violet.t-violet { --tc: hsl(262, 60%, 55%); --pc: hsl(262, 70%, 80%); --bg: color-mix(in srgb, #0a121f 90%, var(--tc) 10%); } }
+html.bg-cross.t-violet { --pat: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='26'%20height='26'%3E%3Cpath%20d='M9.5%2013h7M13%209.5v7'%20stroke='hsla(262,45%25,35%25,.17)'%20stroke-width='1.2'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='78'%20height='78'%3E%3Cpath%20d='M33%2039h12M39%2033v12M6%2013h8M10%209v8'%20stroke='hsla(262,45%25,35%25,.11)'%20stroke-width='1.4'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"); }
+@media (prefers-color-scheme: dark) { html.bg-cross.t-violet { --pat: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='26'%20height='26'%3E%3Cpath%20d='M9.5%2013h7M13%209.5v7'%20stroke='hsla(262,70%25,80%25,.15)'%20stroke-width='1.2'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='78'%20height='78'%3E%3Cpath%20d='M33%2039h12M39%2033v12M6%2013h8M10%209v8'%20stroke='hsla(262,70%25,80%25,.09)'%20stroke-width='1.4'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"); } }
+html.t-sable.t-sable { --tc: hsl(38, 55%, 55%); --pc: hsl(38, 45%, 35%); --bg: color-mix(in srgb, #eef1f5 90%, var(--tc) 10%); }
+@media (prefers-color-scheme: dark) { html.t-sable.t-sable { --tc: hsl(38, 60%, 55%); --pc: hsl(38, 70%, 80%); --bg: color-mix(in srgb, #0a121f 90%, var(--tc) 10%); } }
+html.bg-cross.t-sable { --pat: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='26'%20height='26'%3E%3Cpath%20d='M9.5%2013h7M13%209.5v7'%20stroke='hsla(38,45%25,35%25,.17)'%20stroke-width='1.2'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='78'%20height='78'%3E%3Cpath%20d='M33%2039h12M39%2033v12M6%2013h8M10%209v8'%20stroke='hsla(38,45%25,35%25,.11)'%20stroke-width='1.4'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"); }
+@media (prefers-color-scheme: dark) { html.bg-cross.t-sable { --pat: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='26'%20height='26'%3E%3Cpath%20d='M9.5%2013h7M13%209.5v7'%20stroke='hsla(38,70%25,80%25,.15)'%20stroke-width='1.2'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='78'%20height='78'%3E%3Cpath%20d='M33%2039h12M39%2033v12M6%2013h8M10%209v8'%20stroke='hsla(38,70%25,80%25,.09)'%20stroke-width='1.4'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"); } }
+html.t-brume.t-brume { --tc: hsl(205, 55%, 55%); --pc: hsl(205, 45%, 35%); --bg: color-mix(in srgb, #eef1f5 90%, var(--tc) 10%); }
+@media (prefers-color-scheme: dark) { html.t-brume.t-brume { --tc: hsl(205, 60%, 55%); --pc: hsl(205, 70%, 80%); --bg: color-mix(in srgb, #0a121f 90%, var(--tc) 10%); } }
+html.bg-cross.t-brume { --pat: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='26'%20height='26'%3E%3Cpath%20d='M9.5%2013h7M13%209.5v7'%20stroke='hsla(205,45%25,35%25,.17)'%20stroke-width='1.2'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='78'%20height='78'%3E%3Cpath%20d='M33%2039h12M39%2033v12M6%2013h8M10%209v8'%20stroke='hsla(205,45%25,35%25,.11)'%20stroke-width='1.4'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"); }
+@media (prefers-color-scheme: dark) { html.bg-cross.t-brume { --pat: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='26'%20height='26'%3E%3Cpath%20d='M9.5%2013h7M13%209.5v7'%20stroke='hsla(205,70%25,80%25,.15)'%20stroke-width='1.2'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='78'%20height='78'%3E%3Cpath%20d='M33%2039h12M39%2033v12M6%2013h8M10%209v8'%20stroke='hsla(205,70%25,80%25,.09)'%20stroke-width='1.4'%20stroke-linecap='round'%20fill='none'/%3E%3C/svg%3E"); } }
+html.t-violet, html.t-sable, html.t-brume { color-scheme: light dark; }
+/* Pastilles de couleur */
+.fcol { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 12px; }
+.fcol > span { font-size: .74rem; color: var(--muted); margin-right: 2px; }
+.fcol button { width: 24px; height: 24px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid transparent; background: var(--sw); box-shadow: 0 0 0 1px var(--line); -webkit-appearance: none; appearance: none; }
+.fcol button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+.fcol button[data-t="none"] { --sw: linear-gradient(135deg, var(--surface) 50%, var(--bg) 50%); }
+.fcol button[data-t="violet"] { --sw: hsl(262, 55%, 62%); }
+.fcol button[data-t="sable"] { --sw: hsl(38, 55%, 68%); }
+.fcol button[data-t="brume"] { --sw: hsl(205, 50%, 68%); }
+/* Pas de barre de défilement visible (là où le système le permet) */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+html.bg-grid { --pat: linear-gradient(color-mix(in srgb, var(--pc, var(--ink)) 4.5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--pc, var(--ink)) 4.5%, transparent) 1px, transparent 1px), linear-gradient(color-mix(in srgb, var(--pc, var(--ink)) 3%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--pc, var(--ink)) 3%, transparent) 1px, transparent 1px); }
+html.bg-dots { --pat: radial-gradient(color-mix(in srgb, var(--pc, var(--ink)) 13%, transparent) 1px, transparent 1.6px), radial-gradient(color-mix(in srgb, var(--pc, var(--ink)) 9%, transparent) 2px, transparent 2.8px); }
 </style>
 
 <main class="wrap">
@@ -392,6 +421,7 @@ html.bg-cross { --pat: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org
       <dt>Bus</dt><dd><span class="clock" id="kBus"></span></dd><dd class="src">Ilévia · temps réel · arrêt Chaufour, lignes 86, 88, L5, L91</dd>
       <dt>Métro</dt><dd><span class="clock" id="kMetro"></span></dd><dd class="src">Alertes MEL · une panne très récente peut ne pas y figurer encore</dd>
     </dl></div>
+    <div class="fcol" role="group" aria-label="Couleur du fond"><span>Couleur</span><button type="button" data-t="none" aria-label="Neutre" title="Neutre"></button><button type="button" data-t="violet" aria-label="Violet doux" title="Violet doux"></button><button type="button" data-t="sable" aria-label="Sable" title="Sable"></button><button type="button" data-t="brume" aria-label="Brume" title="Brume"></button></div>
     <div class="fbg" role="group" aria-label="Fond d'écran"><span>Fond</span><button type="button" data-bg="none">Aucun</button><button type="button" data-bg="grid">Quadrillage</button><button type="button" data-bg="dots">Points</button><button type="button" data-bg="cross">Croix</button></div>
   </footer>
 </main>
@@ -1435,6 +1465,16 @@ html.bg-cross { --pat: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org
     [].forEach.call(document.querySelectorAll(".fbg button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-bg") === v ? "true" : "false"); });
   }
   apply(cur);
+  var tint = "none"; try { tint = localStorage.getItem("tm_tint") || "none"; } catch (e) {}
+  function applyTint(v) {
+    var h = document.documentElement; ["violet", "sable", "brume"].forEach(function (n) { h.classList.toggle("t-" + n, v === n); });
+    [].forEach.call(document.querySelectorAll(".fcol button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-t") === v ? "true" : "false"); });
+  }
+  applyTint(tint);
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest(".fcol button"); if (!t) return;
+    tint = t.getAttribute("data-t"); applyTint(tint); try { localStorage.setItem("tm_tint", tint); } catch (err) {}
+  });
   /* Relief : le fond suit l'inclinaison (iOS demande une autorisation, à l'appui sur un bouton) */
   var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var on = false, tx = 0, ty = 0, cx = 0, cy = 0, b0 = null, g0 = 0, raf = 0, AMP = 13, root = document.documentElement;
