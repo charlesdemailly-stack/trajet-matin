@@ -345,11 +345,12 @@ html.bg-grid { --pat: linear-gradient(color-mix(in srgb, var(--pc, var(--ink)) 4
 html.bg-dots { --pat: radial-gradient(color-mix(in srgb, var(--pc, var(--ink)) 13%, transparent) 1px, transparent 1.6px), radial-gradient(color-mix(in srgb, var(--pc, var(--ink)) 9%, transparent) 2px, transparent 2.8px); }
 
 /* Bandeau fixe : le fond déborde de 24 px de chaque côté pour couvrir l'ombre des cartes qui passent dessous */
-.stk::before { content: ""; position: absolute; inset: 0 -24px; z-index: -1; pointer-events: none; background-color: var(--bg); background-image: var(--pat, none); background-size: var(--pat-size, auto); background-repeat: var(--pat-rep, repeat); background-position: calc(var(--ox) + 24px + var(--px, 0px) * var(--m1, 1)) calc(var(--oy) + var(--py, 0px) * var(--m1, 1)), calc(var(--ox) + 24px + var(--px, 0px) * var(--m2, 1)) calc(var(--oy) + var(--py, 0px) * var(--m2, 1)), calc(var(--ox) + 24px + var(--px, 0px) * var(--m3, 1)) calc(var(--oy) + var(--py, 0px) * var(--m3, 1)), calc(var(--ox) + 24px + var(--px, 0px) * var(--m4, 1)) calc(var(--oy) + var(--py, 0px) * var(--m4, 1)); }
+.stk::before { content: ""; position: absolute; inset: 0 -16px; z-index: -1; pointer-events: none; background-color: var(--bg); background-image: var(--pat, none); background-size: var(--pat-size, auto); background-repeat: var(--pat-rep, repeat); background-position: calc(var(--ox) + 16px + var(--px, 0px) * var(--m1, 1)) calc(var(--oy) + var(--py, 0px) * var(--m1, 1)), calc(var(--ox) + 16px + var(--px, 0px) * var(--m2, 1)) calc(var(--oy) + var(--py, 0px) * var(--m2, 1)), calc(var(--ox) + 16px + var(--px, 0px) * var(--m3, 1)) calc(var(--oy) + var(--py, 0px) * var(--m3, 1)), calc(var(--ox) + 16px + var(--px, 0px) * var(--m4, 1)) calc(var(--oy) + var(--py, 0px) * var(--m4, 1)); }
 
 #vSub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #vSub .sep { margin: 0; }
 #vSub.tight .sep { width: .5em; }
+html, body { overflow-x: clip; max-width: 100%; }
 </style>
 
 <main class="wrap">
