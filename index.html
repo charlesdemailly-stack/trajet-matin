@@ -310,6 +310,10 @@ html.bg-cross { --pat: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org
 .card-head .pill { transform: translate3d(calc(var(--px, 0px) * .32), calc(var(--py, 0px) * .32), 0); }
 .card { box-shadow: 0 1px 2px rgba(16,24,40,.06), calc(var(--px, 0px) * .5) calc(6px + var(--py, 0px) * .5) 18px rgba(16,24,40,.05); }
 @media (prefers-color-scheme: dark) { .card { box-shadow: 0 1px 2px rgba(0,0,0,.4), calc(var(--px, 0px) * .5) calc(8px + var(--py, 0px) * .5) 22px rgba(0,0,0,.28); } }
+
+/* Titre accroché : les coins arrondis laissent voir le fond d'écran (motif compris) */
+.card-head.stuck { isolation: isolate; background-color: var(--bg); background-image: var(--pat, none); background-size: var(--pat-size, auto); background-repeat: var(--pat-rep, repeat); background-position: calc(var(--ox) + var(--px, 0px) * var(--m1, 1)) calc(var(--oy) + var(--py, 0px) * var(--m1, 1)), calc(var(--ox) + var(--px, 0px) * var(--m2, 1)) calc(var(--oy) + var(--py, 0px) * var(--m2, 1)), calc(var(--ox) + var(--px, 0px) * var(--m3, 1)) calc(var(--oy) + var(--py, 0px) * var(--m3, 1)), calc(var(--ox) + var(--px, 0px) * var(--m4, 1)) calc(var(--oy) + var(--py, 0px) * var(--m4, 1)); }
+.card-head.stuck::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--surface); border-radius: 14px 14px 0 0; }
 </style>
 
 <main class="wrap">
@@ -1514,7 +1518,11 @@ html.bg-cross { --pat: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org
     document.documentElement.style.setProperty("--stky", stk.getBoundingClientRect().top + "px");
     if (y > 1) lastAway = Date.now();
     var heads = document.querySelectorAll(".card-head");
-    for (var i = 0; i < heads.length; i++) heads[i].classList.toggle("stuck", heads[i].getBoundingClientRect().top <= HC + 1 && y > 3);
+    for (var i = 0; i < heads.length; i++) {
+      var hr = heads[i].getBoundingClientRect(), st = hr.top <= HC + 1 && y > 3;
+      heads[i].classList.toggle("stuck", st);
+      if (st) { heads[i].style.setProperty("--ox", (-hr.left) + "px"); heads[i].style.setProperty("--oy", (-hr.top) + "px"); }
+    }
     clearTimeout(tmr); tmr = setTimeout(rest, 160);
   }
   function rest() {
