@@ -242,6 +242,25 @@ footer { font-size: .78rem; color: var(--muted); text-align: center; }
 @media (prefers-reduced-motion: reduce) { .fwrap { transition: none; } }
 .fdetail dt { font-weight: 700; color: var(--ink); } .fdetail dd { margin: 0; } .fdetail .src { min-width: 0; }
 @media (prefers-reduced-motion: no-preference) { .verdict, .card { transition: background-color .25s; } }
+
+/* ---------- Bandeau d'alerte fixe, compressible ; titres de cartes accrochés ---------- */
+body { padding-top: 0; }
+html { scroll-padding-top: calc(var(--hdr, 0px) + 8px); }
+.stickbox { position: sticky; top: 0; z-index: 50; margin: 0 -16px; padding: 0 16px; height: var(--hc, auto); margin-bottom: calc(var(--ex, 0px) + 12px); }
+.stk { position: absolute; left: 16px; right: 16px; top: 0; display: flex; flex-direction: column; gap: calc(12px - 6px * var(--k2, 0)); padding-top: calc(10px - 4px * var(--k2, 0)); padding-bottom: 6px; background: var(--bg); box-shadow: 0 6px 0 var(--bg); }
+.stickbox:not(.ready) { position: static; height: auto; margin: 0 0 12px; padding: 0; } .stickbox:not(.ready) .stk { position: static; }
+.stk header { justify-content: center; }
+.stk #when { font-size: calc(.88rem - .08rem * var(--k2, 0)); text-align: center; }
+.stk #xPage:empty { display: none; }
+.stk .verdict { padding: calc(16px - 7px * var(--k2, 0)) 18px calc(16px - 8px * var(--k2, 0)); }
+.stk .v-main { min-height: calc(var(--vh1, 0px) + (var(--vh0, 0px) - var(--vh1, 0px)) * (1 - var(--k2, 0))); }
+.stk .v-main .vl, .stk .v-main.fit1 { overflow: hidden; text-overflow: ellipsis; padding-bottom: .04em; }
+.stk .v-sub { margin-top: calc(8px - 3px * var(--k2, 0)); }
+.card-head { position: sticky; top: var(--hdr, 0px); z-index: 20; margin: -14px -16px 0; padding: 10px 16px 8px; background: var(--surface); border-radius: 13px 13px 0 0; }
+.card-head.stuck { margin-left: -17px; margin-right: -17px; padding-left: 17px; padding-right: 17px; border-radius: 0; box-shadow: 0 1px 0 var(--line); background-repeat: no-repeat;
+  background-image: radial-gradient(circle at 14px 14px, var(--surface) 13px, var(--line) 13px 14px, var(--bg) 14px), radial-gradient(circle at 0 14px, var(--surface) 13px, var(--line) 13px 14px, var(--bg) 14px), linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line)), linear-gradient(var(--line), var(--line)), linear-gradient(var(--surface), var(--surface));
+  background-position: 0 0, 100% 0, 0 14px, 100% 14px, 14px 0, 0 0;
+  background-size: 14px 14px, 14px 14px, 1px calc(100% - 14px), 1px calc(100% - 14px), calc(100% - 28px) 1px, 100% 100%; }
 </style>
 
 <main class="wrap">
@@ -1353,5 +1372,77 @@ footer { font-size: .78rem; color: var(--muted); text-align: center; }
 })();
 </script>
 
+<script>
+/* Bandeau d'alerte fixe : se comprime en deux temps au défilement, reste comprimé au retour en haut ;
+   un nouveau geste (tirer vers le bas depuis le haut) le redéploie en douceur. Les titres de cartes restent accrochés dessous. */
+(function () {
+  var box, stk, k1 = 0, k2 = 0, HF = 0, HC = 0, S = 0, P1 = 40, P2 = 50, latched = false, anim = false, items = [], tmr = 0, mq = 0, ty = 0, lastAway = 0, okPull = false;
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function $q(sel) { return stk.querySelector(sel); }
+  function clamp(x) { return Math.max(0, Math.min(1, x)); }
+  function setup() {
+    var wrap = document.querySelector(".wrap"), h = wrap.querySelector("header"), xp = document.getElementById("xPage"), v = document.getElementById("verdict");
+    if (!wrap || !h || !xp || !v) return;
+    box = document.createElement("div"); box.className = "stickbox"; stk = document.createElement("div"); stk.className = "stk"; box.appendChild(stk);
+    wrap.insertBefore(box, h); stk.appendChild(h); stk.appendChild(xp); stk.appendChild(v);
+    measure(); box.classList.add("ready"); measure(); update();
+    new MutationObserver(function () { if (mq || anim) return; mq = requestAnimationFrame(function () { mq = 0; measure(); update(); }); }).observe(stk, { childList: true, subtree: true, characterData: true });
+    setInterval(function () { if (!anim && window.scrollY < 2) measure(); }, 1500);
+  }
+  function fitInit() {
+    var vm = $q(".v-main"), vls = [].slice.call(vm.querySelectorAll(".vl"));
+    vm.classList.toggle("fit1", !vls.length);
+    items = vls.length ? vls : [vm];
+    items.forEach(function (v) { v.style.fontSize = ""; v.style.whiteSpace = ""; });
+    items.forEach(function (v) {
+      var s0 = parseFloat(getComputedStyle(v).fontSize); v._s0 = s0;
+      v.style.whiteSpace = "nowrap"; v.style.fontSize = s0 + "px";
+      var w = v.scrollWidth, av = v.clientWidth; v.style.whiteSpace = "";
+      v._fit = Math.max(14.5, Math.min(s0, w ? s0 * av / w : s0));
+    });
+  }
+  function fit(a) { items.forEach(function (v) { var s = v._s0 + (v._fit - v._s0) * a; v.style.fontSize = s + "px"; v.style.whiteSpace = a >= 1 ? "nowrap" : ""; }); }
+  function setk(a, b) { k1 = a; k2 = b; stk.style.setProperty("--k1", a); stk.style.setProperty("--k2", b); fit(a); }
+  function setEx(v) { box.style.setProperty("--ex", v + "px"); }
+  function measure() {
+    var vm = $q(".v-main"), a = k1, b = k2;
+    fitInit(); vm.style.minHeight = "0"; setk(0, 0); var vh0 = vm.offsetHeight; setk(1, 1); var vh1 = vm.offsetHeight; vm.style.minHeight = "";
+    stk.style.setProperty("--vh0", vh0 + "px"); stk.style.setProperty("--vh1", vh1 + "px");
+    setk(0, 0); HF = stk.offsetHeight; setk(1, 1); HC = stk.offsetHeight; S = Math.max(0, HF - HC); setk(a, b);
+    box.style.setProperty("--hc", HC + "px"); document.documentElement.style.setProperty("--hdr", (HC + 6) + "px");
+    if (!anim) setEx(latched ? 0 : S);
+  }
+  function update() {
+    var y = window.scrollY;
+    if (!anim) { if (latched) setk(1, 1); else setk(clamp(y / P1), clamp((y - P1) / P2)); }
+    if (y > 1) lastAway = Date.now();
+    var heads = document.querySelectorAll(".card-head");
+    for (var i = 0; i < heads.length; i++) heads[i].classList.toggle("stuck", heads[i].getBoundingClientRect().top <= HC + 7 && y > 3);
+    clearTimeout(tmr); tmr = setTimeout(rest, 160);
+  }
+  function rest() {
+    var y = window.scrollY;
+    if (!latched && !anim && y >= Math.max(P1 + P2, S)) { latched = true; setEx(0); window.scrollTo(0, y - S); }
+  }
+  function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function expand() {
+    if (!latched || anim) return;
+    if (calm) { latched = false; setEx(S); update(); return; }
+    anim = true; var t0 = performance.now(), D = 420;
+    (function step(now) {
+      var t = clamp((now - t0) / D), e = ease(t);
+      setk(1 - clamp((e - .4) / .6), 1 - clamp(e / .6)); box.style.setProperty("--ex", (S * e) + "px");
+      if (t < 1) requestAnimationFrame(step); else { latched = false; anim = false; setEx(S); update(); }
+    })(t0);
+  }
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("touchstart", function (e) { ty = e.touches[0].clientY; okPull = latched && !anim && window.scrollY <= 1 && Date.now() - lastAway > 350; }, { passive: true });
+  addEventListener("touchmove", function (e) { if (okPull && window.scrollY <= 1 && e.touches[0].clientY - ty > 55) { okPull = false; expand(); } }, { passive: true });
+  addEventListener("wheel", function (e) { if (latched && window.scrollY <= 0 && e.deltaY < -30 && Date.now() - lastAway > 350) expand(); }, { passive: true });
+  addEventListener("resize", function () { if (!anim && box) { measure(); update(); } });
+  window.__stk = function () { return { latched: latched, anim: anim, k1: k1, k2: k2, HF: HF, HC: HC, S: S }; };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setup); else setup();
+})();
+</script>
 </body>
 </html>
