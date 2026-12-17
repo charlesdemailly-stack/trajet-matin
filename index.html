@@ -353,6 +353,10 @@ html.bg-dots { --pat: radial-gradient(color-mix(in srgb, var(--pc, var(--ink)) 1
 html, body { overflow-x: clip; max-width: 100%; }
 /* Filet permanent sous le titre de chaque carte */
 .card-head { box-shadow: 0 1px 0 var(--line); }
+/* Teinte de la zone titre (un seul chiffre à régler : --head-tint) */
+:root { --head-tint: 4.5%; --head-bg: color-mix(in srgb, var(--ink) var(--head-tint), var(--surface)); }
+.card-head { background: var(--head-bg); }
+.card-head.stuck::before { background: var(--head-bg); }
 </style>
 
 <main class="wrap">
