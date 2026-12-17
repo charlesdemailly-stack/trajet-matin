@@ -351,6 +351,8 @@ html.bg-dots { --pat: radial-gradient(color-mix(in srgb, var(--pc, var(--ink)) 1
 #vSub .sep { margin: 0; }
 #vSub.tight .sep { width: .5em; }
 html, body { overflow-x: clip; max-width: 100%; }
+/* Filet permanent sous le titre de chaque carte */
+.card-head { box-shadow: 0 1px 0 var(--line); }
 </style>
 
 <main class="wrap">
@@ -1527,7 +1529,7 @@ html, body { overflow-x: clip; max-width: 100%; }
 /* Bandeau d'alerte fixe : se comprime en deux temps au défilement, reste comprimé au retour en haut ;
    un nouveau geste (tirer vers le bas depuis le haut) le redéploie en douceur. Les titres de cartes restent accrochés dessous. */
 (function () {
-  var box, stk, k1 = 0, k2 = 0, HF = 0, HC = 0, S = 0, P1 = 40, P2 = 50, latched = false, anim = false, items = [], tmr = 0, mq = 0, ty = 0, lastAway = 0, okPull = false;
+  var box, stk, k1 = 0, k2 = 0, HF = 0, HC = 0, S = 0, P1 = 40, P2 = 50, latched = true, anim = false, items = [], tmr = 0, mq = 0, ty = 0, lastAway = 0, okPull = false;
   var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function $q(sel) { return stk.querySelector(sel); }
   function clamp(x) { return Math.max(0, Math.min(1, x)); }
