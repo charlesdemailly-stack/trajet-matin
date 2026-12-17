@@ -245,10 +245,11 @@ footer { font-size: .78rem; color: var(--muted); text-align: center; }
 
 /* ---------- Bandeau d'alerte fixe, compressible ; titres de cartes accrochés ---------- */
 body { padding-top: 0; }
+html, body { overscroll-behavior-y: none; }
 html { scroll-padding-top: calc(var(--hdr, 0px) + 8px); }
-.stickbox { position: sticky; top: 0; z-index: 50; margin: 0 -16px; padding: 0 16px; height: var(--hc, auto); margin-bottom: calc(var(--ex, 0px) + 12px); }
+.stickbox { position: sticky; top: 0; z-index: 50; margin: 0 -16px; padding: 0 16px; height: var(--hc, auto); margin-bottom: calc(var(--ex, 0px) - 6px); }
 .stk { position: absolute; left: 16px; right: 16px; top: 0; display: flex; flex-direction: column; gap: calc(12px - 6px * var(--k2, 0)); padding-top: calc(10px - 4px * var(--k2, 0)); padding-bottom: 6px; background: var(--bg); box-shadow: 0 6px 0 var(--bg); }
-.stickbox:not(.ready) { position: static; height: auto; margin: 0 0 12px; padding: 0; } .stickbox:not(.ready) .stk { position: static; }
+.stickbox:not(.ready) { position: static; height: auto; margin: 0; padding: 0; } .stickbox:not(.ready) .stk { position: static; }
 .stk header { justify-content: center; }
 .stk #when { font-size: calc(.88rem - .08rem * var(--k2, 0)); text-align: center; }
 .stk #xPage:empty { display: none; }
