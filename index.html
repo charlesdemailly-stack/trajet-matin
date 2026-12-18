@@ -1713,7 +1713,7 @@ html.nopill .card-head .pill { display: none; }
   function nearEnd() { return window.innerHeight + (window.pageYOffset || doc.scrollTop) >= doc.scrollHeight - (open ? 160 : 3); }
   function follow() {                       /* à l'ouverture : accompagne la croissance de la zone, sans forcer la position */
     cancelAnimationFrame(raf); var last = box.offsetHeight, t0 = Date.now();
-    (function f() { window.scrollTo(0, doc.scrollHeight); if (Date.now() - t0 < 560) raf = requestAnimationFrame(f); })();
+    (function f() { var h = box.offsetHeight; if (h !== last) { window.scrollBy(0, h - last); last = h; } if (Date.now() - t0 < 640) raf = requestAnimationFrame(f); else if (doc.scrollHeight - window.innerHeight - (window.pageYOffset || 0) > 1) window.scrollTo({ top: doc.scrollHeight, behavior: "smooth" }); })();
   }
   function set(v) {
     if (v === open || Date.now() < lock) return; open = v; lock = Date.now() + 600;
