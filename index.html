@@ -373,9 +373,7 @@ html, body { overflow-x: clip; max-width: 100%; }
 .card-head.stuck::before { border-radius: 15px 15px 0 0; }
 /* Options d'aspect : cachées sous la page, révélées par un geste de plus vers le haut */
 .fopts { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .5s cubic-bezier(.22,.8,.3,1), opacity .35s ease; }
-.fopts.keep { grid-template-rows: 1fr; }
-.fopts.open { opacity: 1; }
-.fopts.snap { transition: none; }
+.fopts.open { grid-template-rows: 1fr; opacity: 1; }
 .fopts > .fin { min-height: 0; overflow: clip; }
 .fopts .fin > .card { margin-top: 0; animation: none; }
 .fopts .fbg > span, .fopts .fhd > span { font-size: .74rem; color: var(--muted); }
@@ -388,7 +386,7 @@ html, body { overflow-x: clip; max-width: 100%; }
 .fpl button[aria-pressed="true"] { background: var(--surface); color: var(--ink); border-color: color-mix(in srgb, var(--ink) 35%, var(--line)); font-weight: 600; }
 html.nopill .card-head .pill { display: none; }
 /* Titre accroché : l'ombre de la carte (dont le haut est masqué) laisserait un coin fantôme ; on la remplace par un simple filet */
-.card.hs { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 4%, transparent) !important; }
+.card.hs { box-shadow: none !important; }
 .fcol > span, .fbg > span, .fhd > span, .fpl > span { font-weight: 700; }
 </style>
 
@@ -1688,29 +1686,23 @@ html.nopill .card-head .pill { display: none; }
 </script>
 <script>
 /* Options d'aspect : cachées par défaut ; un geste de plus vers le haut (en bas de page) les révèle, vers le bas les referme.
-   Le geste est pris en compte au relâchement du doigt (pas de lutte avec le défilement) ; à la fermeture l'espace est gardé
-   (invisible) tant qu'on reste en bas, pour que la page ne bouge pas. Interrupteur des pastilles d'état. */
+   Ouverture au relâchement du doigt ; fermeture : le geste ne sert qu'à fermer, il ne défile pas. Interrupteur des pastilles d'état. */
 (function () {
   var box = document.getElementById("fOpts"); if (!box) return;
   var doc = document.documentElement, open = false, lock = 0, want = 0, raf = 0;
   function bottom() { return window.innerHeight + (window.pageYOffset || doc.scrollTop) >= doc.scrollHeight - 3; }
+  function nearEnd() { return window.innerHeight + (window.pageYOffset || doc.scrollTop) >= doc.scrollHeight - (open ? 160 : 3); }
   function follow() {                       /* à l'ouverture : accompagne la croissance de la zone, sans forcer la position */
     cancelAnimationFrame(raf); var last = box.offsetHeight, t0 = Date.now();
-    (function f() { var h = box.offsetHeight; if (h !== last) { window.scrollBy(0, h - last); last = h; } if (Date.now() - t0 < 620) raf = requestAnimationFrame(f); })();
-  }
-  function collapse() {                     /* retire l'espace fantôme sans animation, quand on n'est plus en bas */
-    if (!box.classList.contains("keep") || open) return;
-    var h = box.offsetHeight, room = doc.scrollHeight - window.innerHeight - (window.pageYOffset || doc.scrollTop);
-    if (room > h + 2) { box.classList.add("snap"); box.classList.remove("keep"); void box.offsetHeight; box.classList.remove("snap"); }
+    (function f() { var h = box.offsetHeight; if (h !== last) { window.scrollBy(0, h - last); last = h; } if (Date.now() - t0 < 620) raf = requestAnimationFrame(f); else window.scrollTo(0, doc.scrollHeight); })();
   }
   function set(v) {
     if (v === open || Date.now() < lock) return; open = v; lock = Date.now() + 600;
     box.setAttribute("aria-hidden", v ? "false" : "true"); if (v) box.removeAttribute("inert"); else box.setAttribute("inert", "");
-    if (v) { box.classList.remove("snap"); box.classList.add("keep", "open"); follow(); }
-    else { box.classList.remove("open"); }     /* "keep" reste : la zone s'efface sans rendre sa hauteur */
+    box.classList.toggle("open", v); if (v) follow(); else cancelAnimationFrame(raf);
   }
   var y0 = 0, b0 = false, eat = false, eatUntil = 0;
-  window.addEventListener("touchstart", function (e) { y0 = e.touches[0].clientY; b0 = bottom(); want = 0; eat = false; }, { passive: true });
+  window.addEventListener("touchstart", function (e) { y0 = e.touches[0].clientY; b0 = nearEnd(); want = 0; eat = false; }, { passive: true });
   window.addEventListener("touchmove", function (e) {
     if (eat) { if (e.cancelable) e.preventDefault(); return; }          /* le geste de fermeture n'entame pas le défilement */
     if (!b0) return; var dy = y0 - e.touches[0].clientY;
@@ -1721,11 +1713,10 @@ html.nopill .card-head .pill { display: none; }
   window.addEventListener("touchend", function () { if (want === 1) set(true); want = 0; eat = false; }, { passive: true });
   window.addEventListener("wheel", function (e) {
     if (Date.now() < eatUntil) { if (e.cancelable) e.preventDefault(); return; }
-    if (!bottom()) return;
+    if (!nearEnd()) return;
     if (!open && e.deltaY > 30) set(true);
     else if (open && e.deltaY < -30) { set(false); eatUntil = Date.now() + 500; if (e.cancelable) e.preventDefault(); }
   }, { passive: false });
-  window.addEventListener("scroll", collapse, { passive: true });
   var pl = "1"; try { pl = localStorage.getItem("tm_pills") || "1"; } catch (e) {}
   function applyPl(v) {
     doc.classList.toggle("nopill", v === "0");
