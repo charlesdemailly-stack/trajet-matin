@@ -359,6 +359,12 @@ html, body { overflow-x: clip; max-width: 100%; }
 .card-head { background: var(--head-bg); }
 .card-head.stuck::before { background: var(--head-bg); }
 .fhd { margin-top: 10px; }
+
+/* Bandeau : la ligne vélo / bus / métro devient un bandeau de titre, teinté dans la couleur de l'alerte */
+.verdict, .stk .verdict { padding: 0; overflow: hidden; }
+.v-top { padding: calc(9px - 3px * var(--k2, 0)) 18px; background: color-mix(in srgb, currentColor 13%, transparent); border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+.v-body { padding: calc(13px - 5px * var(--k2, 0)) 18px calc(15px - 7px * var(--k2, 0)); }
+.v-sub, .stk .v-sub { margin: 0; }
 </style>
 
 <main class="wrap">
@@ -368,8 +374,8 @@ html, body { overflow-x: clip; max-width: 100%; }
   <p class="stale" id="xPage" aria-live="polite"></p>
 
   <section class="verdict" id="verdict" data-level="-1" aria-live="polite">
-    <p class="v-main" id="vMain">Chargement des données…</p>
-    <p class="v-sub" id="vSub"></p>
+    <div class="v-top"><p class="v-sub" id="vSub"></p></div>
+    <div class="v-body"><p class="v-main" id="vMain">Chargement des données…</p></div>
   </section>
 
   <div class="grid">
