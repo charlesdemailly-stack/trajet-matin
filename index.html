@@ -335,7 +335,7 @@ html.t-violet, html.t-sable, html.t-brume { color-scheme: light dark; }
 .fcol > span { font-size: .74rem; color: var(--muted); margin-right: 2px; }
 .fcol button { width: 24px; height: 24px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid transparent; background: var(--sw); box-shadow: 0 0 0 1px var(--line); -webkit-appearance: none; appearance: none; }
 .fcol button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
-.fcol button[data-t="none"] { --sw: linear-gradient(135deg, var(--surface) 50%, var(--bg) 50%); }
+.fcol button[data-t="none"] { --sw: color-mix(in srgb, var(--ink) 24%, var(--surface)); }
 .fcol button[data-t="violet"] { --sw: hsl(262, 55%, 62%); }
 .fcol button[data-t="sable"] { --sw: hsl(38, 55%, 68%); }
 .fcol button[data-t="brume"] { --sw: hsl(205, 50%, 68%); }
