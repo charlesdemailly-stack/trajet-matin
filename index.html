@@ -389,6 +389,7 @@ html.nopill .card-head .pill { display: none; }
 .card.hs { box-shadow: none !important; }
 .fcol > span, .fbg > span, .fhd > span, .fpl > span { font-weight: 700; }
 .vt { cursor: pointer; -webkit-tap-highlight-color: transparent; padding: 8px 4px; margin: -8px -4px; }
+.vl[data-go], .v-main[data-go] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 </style>
 
 <main class="wrap">
@@ -1394,6 +1395,7 @@ html.nopill .card-head .pill { display: none; }
     var v = $("verdict"), main = $("vMain"), sub = $("vSub");
     var parts = [], lvl = 0, items = [], baseText = R.meteo ? R.meteo.title : "Météo indisponible";
     var add = function (l, r, t) { items.push({ l: l, r: r, t: t }); };
+    function cardOf(t) { return /^M[ée]tro/.test(t) ? "cMetro" : /v[ée]lo|vent|station/i.test(t) ? "cVlille" : "cMeteo"; }
     if (R.meteo) {
       lvl = R.meteo.level;
       if (meteoAge().level === "bad") { add(1, 7, "Météo à vérifier"); lvl = Math.max(lvl, 1); }
@@ -1429,9 +1431,10 @@ html.nopill .card-head .pill { display: none; }
     /* Gros texte : une ligne par alerte, de la plus grave à la moins grave ; à gravité égale, ordre d'importance */
     items.sort(function (x, y) { return y.l - x.l || x.r - y.r; });
     items.forEach(function (it) { lvl = Math.max(lvl, it.l); });
-    if (!items.length) { main.textContent = baseText; main.classList.remove("multi"); }
+    if (!items.length) { main.textContent = baseText; main.classList.remove("multi"); main.setAttribute("data-go", "cMeteo"); main.setAttribute("role", "link"); }
     else {
-      main.innerHTML = items.map(function (it) { return '<span class="vl">' + IC_WARN + it.t + "</span>"; }).join("");
+      main.removeAttribute("data-go"); main.removeAttribute("role");
+      main.innerHTML = items.map(function (it) { return '<span class="vl" role="link" tabindex="0" data-go="' + cardOf(it.t) + '">' + IC_WARN + it.t + "</span>"; }).join("");
       main.classList.toggle("multi", items.length > 1);
     }
     function go(id, h) { return '<span class="vt" role="link" tabindex="0" data-go="' + id + '">' + h + "</span>"; }
@@ -1696,7 +1699,7 @@ html.nopill .card-head .pill { display: none; }
   function nearEnd() { return window.innerHeight + (window.pageYOffset || doc.scrollTop) >= doc.scrollHeight - (open ? 160 : 3); }
   function follow() {                       /* à l'ouverture : accompagne la croissance de la zone, sans forcer la position */
     cancelAnimationFrame(raf); var last = box.offsetHeight, t0 = Date.now();
-    (function f() { var h = box.offsetHeight; if (h !== last) { window.scrollBy(0, h - last); last = h; } if (Date.now() - t0 < 620) raf = requestAnimationFrame(f); else window.scrollTo(0, doc.scrollHeight); })();
+    (function f() { window.scrollTo(0, doc.scrollHeight); if (Date.now() - t0 < 560) raf = requestAnimationFrame(f); })();
   }
   function set(v) {
     if (v === open || Date.now() < lock) return; open = v; lock = Date.now() + 600;
@@ -1735,7 +1738,7 @@ html.nopill .card-head .pill { display: none; }
 <script>
 /* Un appui sur une miniature du bandeau mène à la carte concernée, avec un défilement doux ; le titre vient se placer sous le bandeau. */
 (function () {
-  var sub = document.getElementById("vSub"); if (!sub) return;
+  var sub = document.getElementById("verdict"); if (!sub) return;
   function hdr() { return (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr")) || 0) + 0.5; }
   function target(card) { return Math.max(0, Math.round(card.getBoundingClientRect().top + (window.pageYOffset || 0) - hdr())); }
   function go(id) {
@@ -1744,8 +1747,8 @@ html.nopill .card-head .pill { display: none; }
     window.scrollTo({ top: target(card), behavior: reduce ? "auto" : "smooth" });
     setTimeout(function () { var t = target(card); if (Math.abs(t - (window.pageYOffset || 0)) > 2) window.scrollTo({ top: t, behavior: reduce ? "auto" : "smooth" }); }, 750);
   }
-  sub.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest(".vt"); if (t) go(t.getAttribute("data-go")); });
-  sub.addEventListener("keydown", function (e) { if (e.key !== "Enter" && e.key !== " ") return; var t = e.target.closest && e.target.closest(".vt"); if (t) { e.preventDefault(); go(t.getAttribute("data-go")); } });
+  sub.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-go]"); if (t) go(t.getAttribute("data-go")); });
+  sub.addEventListener("keydown", function (e) { if (e.key !== "Enter" && e.key !== " ") return; var t = e.target.closest && e.target.closest("[data-go]"); if (t) { e.preventDefault(); go(t.getAttribute("data-go")); } });
 })();
 </script>
 </body>
