@@ -162,7 +162,8 @@ h2 { margin: 0; font-size: .8rem; font-weight: 600; letter-spacing: .12em; text-
 .msgs li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); transform: translateY(-1px); }
 .msgs li.rec::before { background: var(--good); }
 .msgs li.old { opacity: .75; }
-.cmp { margin-top: 12px; display: grid; gap: 2px; }
+.cmp { margin-top: 12px; display: grid; gap: 2px; overflow: hidden; transition: height .3s ease, opacity .25s ease, margin-top .3s ease; }
+@media (prefers-reduced-motion: reduce) { .cmp { transition: none; } }
 .cmp .meta { margin-bottom: 4px; }
 .cmp[hidden] { display: none; }
 .foot { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px 10px; margin-top: 2px; }
@@ -282,10 +283,10 @@ h2 { min-width: 0; letter-spacing: .09em; font-size: .76rem; color: color-mix(in
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: var(--pat, none); background-size: var(--pat-size, auto); background-repeat: var(--pat-rep, repeat); }
 html.bg-grid { --pat: linear-gradient(color-mix(in srgb, var(--ink) 4.5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--ink) 4.5%, transparent) 1px, transparent 1px); --pat-size: 22px 22px; }
 html.bg-dots { --pat: radial-gradient(color-mix(in srgb, var(--ink) 13%, transparent) 1px, transparent 1.6px); --pat-size: 18px 18px; }
-.fbg { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
-.fbg > span { margin-right: 2px; }
-.fbg button { min-height: 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--muted); font: inherit; font-size: .74rem; -webkit-appearance: none; appearance: none; }
-.fbg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); border-color: color-mix(in srgb, var(--ink) 35%, var(--line)); font-weight: 600; }
+.fbg, .fhd { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.fbg > span, .fhd > span { margin-right: 2px; }
+.fbg button, .fhd button { min-height: 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--muted); font: inherit; font-size: .74rem; -webkit-appearance: none; appearance: none; }
+.fbg button[aria-pressed="true"], .fhd button[aria-pressed="true"] { background: var(--surface); color: var(--ink); border-color: color-mix(in srgb, var(--ink) 35%, var(--line)); font-weight: 600; }
 /* Titre + pastille : ne jamais déborder de la carte */
 .card-head { flex-wrap: wrap; row-gap: 4px; }
 .pill { flex-shrink: 0; max-width: 100%; }
@@ -357,6 +358,7 @@ html, body { overflow-x: clip; max-width: 100%; }
 :root { --head-tint: 4.5%; --head-bg: color-mix(in srgb, var(--ink) var(--head-tint), var(--surface)); }
 .card-head { background: var(--head-bg); }
 .card-head.stuck::before { background: var(--head-bg); }
+.fhd { margin-top: 10px; }
 </style>
 
 <main class="wrap">
@@ -437,6 +439,7 @@ html, body { overflow-x: clip; max-width: 100%; }
     </dl></div>
     <div class="fcol" role="group" aria-label="Couleur du fond"><span>Couleur</span><button type="button" data-t="none" aria-label="Neutre" title="Neutre"></button><button type="button" data-t="violet" aria-label="Violet doux" title="Violet doux"></button><button type="button" data-t="sable" aria-label="Sable" title="Sable"></button><button type="button" data-t="brume" aria-label="Brume" title="Brume"></button></div>
     <div class="fbg" role="group" aria-label="Fond d'écran"><span>Fond</span><button type="button" data-bg="none">Aucun</button><button type="button" data-bg="grid">Quadrillage</button><button type="button" data-bg="dots">Points</button><button type="button" data-bg="cross">Croix</button></div>
+    <div class="fhd" role="group" aria-label="Contraste des titres de cartes"><span>Titres</span><button type="button" data-hc="0%">Aucun</button><button type="button" data-hc="2.5%">Doux</button><button type="button" data-hc="4.5%">Moyen</button><button type="button" data-hc="8%">Fort</button></div>
   </footer>
 </main>
 
@@ -1434,14 +1437,25 @@ html, body { overflow-x: clip; max-width: 100%; }
   /* Bouton du widget de comparaison (temporaire) : wToggle */
   var wBtn = $("wToggle");
   if (wBtn) wBtn.addEventListener("click", function () {
-    var box = $("wBox"), open = box.hidden;
-    box.hidden = !open;
+    var box = $("wBox"), open = box.hidden, reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    clearTimeout(box._t);
     wBtn.setAttribute("aria-expanded", String(open));
     wBtn.setAttribute("aria-label", open ? "Masquer le widget TransportMEL" : "Afficher le widget TransportMEL");
-    if (open) Array.prototype.forEach.call(box.querySelectorAll("iframe"), function (f) { if (!f.getAttribute("src")) f.setAttribute("src", f.getAttribute("data-src")); });
     if (open) {
-      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      requestAnimationFrame(function () { box.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" }); });
+      box.hidden = false;
+      Array.prototype.forEach.call(box.querySelectorAll("iframe"), function (f) { if (!f.getAttribute("src")) f.setAttribute("src", f.getAttribute("data-src")); });
+      if (!reduce) {
+        var h = box.scrollHeight; box.style.height = "0px"; box.style.opacity = "0"; box.style.marginTop = "0px"; void box.offsetHeight;
+        box.style.height = h + "px"; box.style.opacity = "1"; box.style.marginTop = "";
+        box._t = setTimeout(function () { box.style.height = ""; box.style.opacity = ""; }, 320);
+      }
+      var rv = function () { box.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" }); };
+      setTimeout(rv, reduce ? 30 : 120); if (!reduce) setTimeout(rv, 450);
+    } else if (reduce) { box.hidden = true; }
+    else {
+      box.style.height = box.getBoundingClientRect().height + "px"; void box.offsetHeight;
+      box.style.height = "0px"; box.style.opacity = "0"; box.style.marginTop = "0px";
+      box._t = setTimeout(function () { box.hidden = true; box.style.height = ""; box.style.opacity = ""; box.style.marginTop = ""; }, 320);
     }
   });
   setInterval(function () { if (!document.hidden) renderClocks(); }, 15000);
@@ -1489,6 +1503,16 @@ html, body { overflow-x: clip; max-width: 100%; }
     [].forEach.call(document.querySelectorAll(".fcol button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-t") === v ? "true" : "false"); });
   }
   applyTint(tint);
+  var hc = "4.5%"; try { hc = localStorage.getItem("tm_hc") || "4.5%"; } catch (e) {}
+  function applyHc(v) {
+    document.documentElement.style.setProperty("--head-tint", v);
+    [].forEach.call(document.querySelectorAll(".fhd button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-hc") === v ? "true" : "false"); });
+  }
+  applyHc(hc);
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest(".fhd button"); if (!t) return;
+    hc = t.getAttribute("data-hc"); applyHc(hc); try { localStorage.setItem("tm_hc", hc); } catch (err) {}
+  });
   document.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest(".fcol button"); if (!t) return;
     tint = t.getAttribute("data-t"); applyTint(tint); try { localStorage.setItem("tm_tint", tint); } catch (err) {}
