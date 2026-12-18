@@ -372,11 +372,12 @@ html, body { overflow-x: clip; max-width: 100%; }
 .card-head.stuck { border-radius: 0; margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
 .card-head.stuck::before { border-radius: 15px 15px 0 0; }
 /* Options d'aspect : cachées sous la page, révélées par un geste de plus vers le haut */
-.fopts { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .5s cubic-bezier(.22,.8,.3,1), opacity .4s ease; }
-.fopts.open { grid-template-rows: 1fr; opacity: 1; }
-.fopts > .fin { min-height: 0; overflow: hidden; transform: translateY(14px); transition: transform .5s cubic-bezier(.22,.8,.3,1); }
-.fopts.open > .fin { transform: none; }
-@media (prefers-reduced-motion: reduce) { .fopts, .fopts > .fin { transition: none; } }
+.fopts { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .5s cubic-bezier(.22,.8,.3,1), opacity .35s ease; }
+.fopts.keep { grid-template-rows: 1fr; }
+.fopts.open { opacity: 1; }
+.fopts.snap { transition: none; }
+.fopts > .fin { min-height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .fopts { transition: none; } }
 .fpl { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .fpl > span { margin-right: 2px; font-size: .74rem; color: var(--muted); }
 .fpl button { min-height: 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--muted); font: inherit; font-size: .74rem; -webkit-appearance: none; appearance: none; }
@@ -1677,26 +1678,38 @@ html.nopill .card-head .pill { display: none; }
 </script>
 <script>
 /* Options d'aspect : cachées par défaut ; un geste de plus vers le haut (en bas de page) les révèle, vers le bas les referme.
-   Interrupteur des pastilles d'état. */
+   Le geste est pris en compte au relâchement du doigt (pas de lutte avec le défilement) ; à la fermeture l'espace est gardé
+   (invisible) tant qu'on reste en bas, pour que la page ne bouge pas. Interrupteur des pastilles d'état. */
 (function () {
   var box = document.getElementById("fOpts"); if (!box) return;
-  var doc = document.documentElement, open = false, lock = 0;
+  var doc = document.documentElement, open = false, lock = 0, want = 0, raf = 0;
   function bottom() { return window.innerHeight + (window.pageYOffset || doc.scrollTop) >= doc.scrollHeight - 3; }
-  function stay() { var t0 = Date.now(); (function f() { window.scrollTo(0, doc.scrollHeight); if (Date.now() - t0 < 560) requestAnimationFrame(f); })(); }
+  function follow() {                       /* à l'ouverture : accompagne la croissance de la zone, sans forcer la position */
+    cancelAnimationFrame(raf); var last = box.offsetHeight, t0 = Date.now();
+    (function f() { var h = box.offsetHeight; if (h !== last) { window.scrollBy(0, h - last); last = h; } if (Date.now() - t0 < 620) raf = requestAnimationFrame(f); })();
+  }
+  function collapse() {                     /* retire l'espace fantôme sans animation, quand on n'est plus en bas */
+    if (!box.classList.contains("keep") || open) return;
+    var h = box.offsetHeight, room = doc.scrollHeight - window.innerHeight - (window.pageYOffset || doc.scrollTop);
+    if (room > h + 2) { box.classList.add("snap"); box.classList.remove("keep"); void box.offsetHeight; box.classList.remove("snap"); }
+  }
   function set(v) {
     if (v === open || Date.now() < lock) return; open = v; lock = Date.now() + 600;
-    box.classList.toggle("open", v); box.setAttribute("aria-hidden", v ? "false" : "true"); if (v) box.removeAttribute("inert"); else box.setAttribute("inert", "");
-    if (v) stay();
+    box.setAttribute("aria-hidden", v ? "false" : "true"); if (v) box.removeAttribute("inert"); else box.setAttribute("inert", "");
+    if (v) { box.classList.remove("snap"); box.classList.add("keep", "open"); follow(); }
+    else { box.classList.remove("open"); }     /* "keep" reste : la zone s'efface sans rendre sa hauteur */
   }
-  var y0 = 0, b0 = false, done = false;
-  window.addEventListener("touchstart", function (e) { y0 = e.touches[0].clientY; b0 = bottom(); done = false; }, { passive: true });
+  var y0 = 0, b0 = false;
+  window.addEventListener("touchstart", function (e) { y0 = e.touches[0].clientY; b0 = bottom(); want = 0; }, { passive: true });
   window.addEventListener("touchmove", function (e) {
-    if (done || !b0) return; var dy = y0 - e.touches[0].clientY;
-    if (!open && dy > 45) { done = true; set(true); } else if (open && dy < -70) { done = true; set(false); }
+    if (!b0) return; var dy = y0 - e.touches[0].clientY;
+    want = (!open && dy > 45) ? 1 : (open && dy < -70) ? -1 : 0;
   }, { passive: true });
+  window.addEventListener("touchend", function () { if (want === 1) set(true); else if (want === -1) set(false); want = 0; }, { passive: true });
   window.addEventListener("wheel", function (e) {
     if (!bottom()) return; if (!open && e.deltaY > 30) set(true); else if (open && e.deltaY < -30) set(false);
   }, { passive: true });
+  window.addEventListener("scroll", collapse, { passive: true });
   var pl = "1"; try { pl = localStorage.getItem("tm_pills") || "1"; } catch (e) {}
   function applyPl(v) {
     doc.classList.toggle("nopill", v === "0");
