@@ -387,6 +387,8 @@ html, body { overflow-x: clip; max-width: 100%; }
 .fpl button { min-height: 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--muted); font: inherit; font-size: .74rem; -webkit-appearance: none; appearance: none; }
 .fpl button[aria-pressed="true"] { background: var(--surface); color: var(--ink); border-color: color-mix(in srgb, var(--ink) 35%, var(--line)); font-weight: 600; }
 html.nopill .card-head .pill { display: none; }
+/* Titre accroché : l'ombre de la carte (dont le haut est masqué) laisserait un coin fantôme ; on la remplace par un simple filet */
+.card.hs { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 4%, transparent) !important; }
 </style>
 
 <main class="wrap">
@@ -1654,6 +1656,7 @@ html.nopill .card-head .pill { display: none; }
     for (var i = 0; i < heads.length; i++) {
       var hr = heads[i].getBoundingClientRect(), st = hr.top <= HC + 1 && y > 3;
       heads[i].classList.toggle("stuck", st);
+      if (heads[i].parentNode && heads[i].parentNode.classList) heads[i].parentNode.classList.toggle("hs", st);
       if (st) { heads[i].style.setProperty("--ox", (-hr.left) + "px"); heads[i].style.setProperty("--oy", (-hr.top) + "px"); }
     }
     clearTimeout(tmr); tmr = setTimeout(rest, 160);
