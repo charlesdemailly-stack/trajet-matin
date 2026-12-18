@@ -389,6 +389,7 @@ html, body { overflow-x: clip; max-width: 100%; }
 html.nopill .card-head .pill { display: none; }
 /* Titre accroché : l'ombre de la carte (dont le haut est masqué) laisserait un coin fantôme ; on la remplace par un simple filet */
 .card.hs { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 4%, transparent) !important; }
+.fcol > span, .fbg > span, .fhd > span, .fpl > span { font-weight: 700; }
 </style>
 
 <main class="wrap">
@@ -1708,16 +1709,22 @@ html.nopill .card-head .pill { display: none; }
     if (v) { box.classList.remove("snap"); box.classList.add("keep", "open"); follow(); }
     else { box.classList.remove("open"); }     /* "keep" reste : la zone s'efface sans rendre sa hauteur */
   }
-  var y0 = 0, b0 = false;
-  window.addEventListener("touchstart", function (e) { y0 = e.touches[0].clientY; b0 = bottom(); want = 0; }, { passive: true });
+  var y0 = 0, b0 = false, eat = false, eatUntil = 0;
+  window.addEventListener("touchstart", function (e) { y0 = e.touches[0].clientY; b0 = bottom(); want = 0; eat = false; }, { passive: true });
   window.addEventListener("touchmove", function (e) {
+    if (eat) { if (e.cancelable) e.preventDefault(); return; }          /* le geste de fermeture n'entame pas le défilement */
     if (!b0) return; var dy = y0 - e.touches[0].clientY;
-    want = (!open && dy > 45) ? 1 : (open && dy < -70) ? -1 : 0;
-  }, { passive: true });
-  window.addEventListener("touchend", function () { if (want === 1) set(true); else if (want === -1) set(false); want = 0; }, { passive: true });
+    if (open && dy < -4 && e.cancelable) e.preventDefault();
+    if (open && dy < -40) { eat = true; set(false); }
+    else want = (!open && dy > 45) ? 1 : 0;
+  }, { passive: false });
+  window.addEventListener("touchend", function () { if (want === 1) set(true); want = 0; eat = false; }, { passive: true });
   window.addEventListener("wheel", function (e) {
-    if (!bottom()) return; if (!open && e.deltaY > 30) set(true); else if (open && e.deltaY < -30) set(false);
-  }, { passive: true });
+    if (Date.now() < eatUntil) { if (e.cancelable) e.preventDefault(); return; }
+    if (!bottom()) return;
+    if (!open && e.deltaY > 30) set(true);
+    else if (open && e.deltaY < -30) { set(false); eatUntil = Date.now() + 500; if (e.cancelable) e.preventDefault(); }
+  }, { passive: false });
   window.addEventListener("scroll", collapse, { passive: true });
   var pl = "1"; try { pl = localStorage.getItem("tm_pills") || "1"; } catch (e) {}
   function applyPl(v) {
