@@ -692,6 +692,7 @@ html, body { overflow-x: clip; max-width: 100%; }
     if (code >= 95) return "thunder";
     return "cloud";
   }
+  var WIND_FROM = ["du nord", "du nord-est", "de l'est", "du sud-est", "du sud", "du sud-ouest", "de l'ouest", "du nord-ouest"];
   var COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"];
   /* Vent du moment : niveau « notable » (vitesse seule) et niveau « de face » (composante vers la gare) */
   function windInfo() {
@@ -708,7 +709,7 @@ html, body { overflow-x: clip; max-width: 100%; }
     var to = (w.dir + 180) % 360;
     el.hidden = false; el.className = "windline " + (w.head === 2 ? "r" : "o");
     el.innerHTML = IC_HW[w.head] + '<span class="wt"><span>' + (w.head === 2 ? "Fort vent" : "Vent") + ' de face vers la gare</span><span class="sm">' +
-      Math.round(w.sp) + " km/h · de " + COMPASS[Math.round(w.dir / 22.5) % 16] + ' <span class="arw" style="transform:rotate(' + Math.round(to) + 'deg)">' + IC_ARROW + "</span>" +
+      Math.round(w.sp) + " km/h · " + WIND_FROM[Math.round(w.dir / 45) % 8] + ' <span class="arw" style="transform:rotate(' + Math.round(to) + 'deg)">' + IC_ARROW + "</span>" +
       (w.gust >= w.sp + 8 ? " · rafales " + Math.round(w.gust) : "") + "</span></span>";
   }
   /* Masque le « · » en début de ligne quand le texte passe à la ligne */
@@ -1553,10 +1554,10 @@ html, body { overflow-x: clip; max-width: 100%; }
     items = vls.length ? vls : [vm];
     items.forEach(function (v) { v.style.fontSize = ""; v.style.whiteSpace = ""; });
     items.forEach(function (v) {
-      var s0 = parseFloat(getComputedStyle(v).fontSize); v._s0 = s0;
+      var s0 = parseFloat(getComputedStyle(v).fontSize); v._s0 = s0; v._cap = Math.max(s0, parseFloat(getComputedStyle(vm).fontSize) || s0);   /* en format compact, chaque alerte occupe toute la ligne (jusqu'à la taille maximale) */
       v.style.whiteSpace = "nowrap"; v.style.fontSize = s0 + "px";
-      var w = v.scrollWidth, av = v.clientWidth; v.style.whiteSpace = "";
-      v._fit = Math.max(14.5, Math.min(s0, w ? s0 * av / w * 0.985 : s0));  /* 1,5 % de marge : évite un « … » pour une fraction de pixel */
+      var rg = document.createRange(); rg.selectNodeContents(v); var w = Math.max(rg.getBoundingClientRect().width, 1), av = v.clientWidth;   /* largeur réelle du texte (scrollWidth ne dit rien si le texte est plus court que la ligne) */ v.style.whiteSpace = "";
+      v._fit = Math.max(14.5, Math.min(v._cap, w ? s0 * av / w * 0.985 : s0));  /* 1,5 % de marge : évite un « … » pour une fraction de pixel */
     });
   }
   function fit(a) {
