@@ -484,6 +484,7 @@ html.nopill .card-head .pill { display: none; }
   "use strict";
   var CFG = {
     lat: 50.65, lon: 3.07,
+    sunYesterdayMaxS: 3600, sunTodayMinS: 5400,
     vlilleId: "184",
     /* stations de repli, par rang de proximité (identifiants GBFS) */
     vlilleNear1: [["181", "Marie Marrant"], ["115", "De Gaulle"]],
@@ -511,7 +512,7 @@ html.nopill .card-head .pill { display: none; }
   };
   var URLS = {
     meteo: "https://api.open-meteo.com/v1/forecast?latitude=" + CFG.lat + "&longitude=" + CFG.lon +
-      "&hourly=temperature_2m,precipitation_probability,precipitation,rain,showers,snowfall,weather_code&current=temperature_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=Europe%2FParis&past_days=1&forecast_days=2",
+      "&hourly=temperature_2m,precipitation_probability,precipitation,rain,showers,snowfall,weather_code,sunshine_duration&current=temperature_2m,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=Europe%2FParis&past_days=1&forecast_days=2",
     vlille: "https://media.ilevia.fr/opendata/station_status.json",
     rt: "https://proxy.transport.data.gouv.fr/resource/ilevia-lille-gtfs-rt",
     mobi: "https://api.mobilille.fr/v2/lines/?agency=ILE",
@@ -668,6 +669,16 @@ html.nopill .card-head .pill { display: none; }
       }
       if (iceWhen) iceLevel = 2;
       else if ((wetBefore || wetNow) && (airMin <= CFG.iceAirC || (nightMin <= CFG.iceNightC && airMin <= CFG.iceNightAirC))) iceLevel = 1;
+      /* Lunettes de soleil : hier presque sans soleil (7 h-19 h) et du soleil sur le reste de la plage */
+      var sunny = false, SA = H.sunshine_duration;
+      if (SA) {
+        var dates = [], sunT = 0, sunY = 0, havePrev = false;
+        t.forEach(function (s0) { var d0 = s0.slice(0, 10); if (dates.indexOf(d0) < 0) dates.push(d0); });
+        var prevDay = dates[dates.indexOf(day) - 1];
+        idx.forEach(function (i) { sunT += SA[i] || 0; });
+        t.forEach(function (s0, i) { var h0 = parseInt(s0.slice(11, 13), 10); if (prevDay && s0.slice(0, 10) === prevDay && h0 >= 7 && h0 < 19) { havePrev = true; sunY += SA[i] || 0; } });
+        sunny = havePrev && sunY < CFG.sunYesterdayMaxS && sunT >= CFG.sunTodayMinS;
+      }
       var snowAlert = sumSnow >= CFG.snowBadCm ? 2 : sumSnow >= CFG.snowWarnCm ? 1 : 0;
       /* Verdict pluie du bandeau (neige et verglas : alertes séparées, plus bas) */
       var level = 0, title = "Rien de spécial";
@@ -681,7 +692,7 @@ html.nopill .card-head .pill { display: none; }
       LAST.meteo = METEO_CACHE ? METEO_CACHE.t : Date.now(); LAST.ok = Date.now();
       var cu = j.current;
       R.cur = cu ? { temp: cu.temperature_2m, code: cu.weather_code, day: cu.is_day === 1, wind: cu.wind_speed_10m, dir: cu.wind_direction_10m, gust: cu.wind_gusts_10m } : null;
-      R.meteo = { level: level, ice: iceLevel, iceWhen: iceWhen, snowAlert: snowAlert, airMin: airMin, nightMin: nightMin, title: title, maxP: maxP, sum: sum, ranges: ranges, snowRanges: snowRanges, sumSnow: sumSnow, tmin: tmin, tmax: tmax, label: label, start: start, end: end };
+      R.meteo = { sunny: sunny, level: level, ice: iceLevel, iceWhen: iceWhen, snowAlert: snowAlert, airMin: airMin, nightMin: nightMin, title: title, maxP: maxP, sum: sum, ranges: ranges, snowRanges: snowRanges, sumSnow: sumSnow, tmin: tmin, tmax: tmax, label: label, start: start, end: end };
       var state = cardLevel === 2 ? "bad" : cardLevel === 1 ? "warn" : "ok";
       var snowLed = snowLevel > 0 && snowLevel >= level;
       var pill = snowLed ? "Neige" : level === 2 ? "Pluie" : level === 1 ? "Risque" : "Sec";
@@ -782,6 +793,7 @@ html.nopill .card-head .pill { display: none; }
   }
 
   /* ---------- Horloges « temps écoulé » ---------- */
+  var IC_SUN = '<svg class="i-warn" viewBox="0 0 24 24" role="img" aria-label="Soleil" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
   var IC_WARN = '<svg class="i-warn" viewBox="0 0 24 24" role="img" aria-label="Attention" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2L22 20.5H2z"/><path d="M12 10v4.8"/><circle cx="12" cy="17.6" r=".5" fill="currentColor"/></svg>';
   var IC_TRAIN = '<svg class="i" viewBox="0 0 24 24" role="img" aria-label="Métro" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3.5"/><path d="M5 10.5h14"/><circle cx="9" cy="13.8" r=".6"/><circle cx="15" cy="13.8" r=".6"/><path d="M8 17l-2 3.5M16 17l2 3.5"/></svg>';
   var IC_OK = '<svg class="i" viewBox="0 0 24 24" role="img" aria-label="Rien à signaler" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -1405,6 +1417,7 @@ html.nopill .card-head .pill { display: none; }
         else if (R.meteo.snowAlert === 1) add(1, 2.4, "Neige : prudence à vélo");
         if (R.meteo.ice === 2) add(2, 2.6, "Pluie verglaçante " + R.meteo.iceWhen + ", vélo à éviter");
         else if (R.meteo.ice === 1) add(1, 2.6, "Risque de verglas");
+        if (R.meteo.sunny) items.push({ l: 0, r: 9, t: "Pense à tes lunettes de soleil", sun: true });
       }
     }
     else lvl = -1;
@@ -1431,10 +1444,11 @@ html.nopill .card-head .pill { display: none; }
     /* Gros texte : une ligne par alerte, de la plus grave à la moins grave ; à gravité égale, ordre d'importance */
     items.sort(function (x, y) { return y.l - x.l || x.r - y.r; });
     items.forEach(function (it) { lvl = Math.max(lvl, it.l); });
+    if (items.length && items.every(function (it) { return it.sun; })) items.unshift({ l: 0, r: 0, t: baseText, base: true });
     if (!items.length) { main.textContent = baseText; main.classList.remove("multi"); main.setAttribute("data-go", "cMeteo"); main.setAttribute("role", "link"); }
     else {
       main.removeAttribute("data-go"); main.removeAttribute("role");
-      main.innerHTML = items.map(function (it) { return '<span class="vl" role="link" tabindex="0" data-go="' + cardOf(it.t) + '">' + IC_WARN + it.t + "</span>"; }).join("");
+      main.innerHTML = items.map(function (it) { return '<span class="vl" role="link" tabindex="0" data-go="' + cardOf(it.t) + '">' + (it.sun ? IC_SUN : it.base ? "" : IC_WARN) + it.t + "</span>"; }).join("");
       main.classList.toggle("multi", items.length > 1);
     }
     function go(id, h) { return '<span class="vt" role="link" tabindex="0" data-go="' + id + '">' + h + "</span>"; }
