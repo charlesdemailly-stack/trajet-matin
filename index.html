@@ -388,6 +388,7 @@ html.nopill .card-head .pill { display: none; }
 /* Titre accroché : l'ombre de la carte (dont le haut est masqué) laisserait un coin fantôme ; on la remplace par un simple filet */
 .card.hs { box-shadow: none !important; }
 .fcol > span, .fbg > span, .fhd > span, .fpl > span { font-weight: 700; }
+.vt { cursor: pointer; -webkit-tap-highlight-color: transparent; padding: 8px 4px; margin: -8px -4px; }
 </style>
 
 <main class="wrap">
@@ -458,14 +459,6 @@ html.nopill .card-head .pill { display: none; }
     </article>
   </div>
 
-    <div class="fopts" id="fOpts" aria-hidden="true" inert><div class="fin"><article class="card" id="cAff">
-      <div class="card-head"><h2>Affichage</h2></div>
-  <div class="fcol" role="group" aria-label="Couleur du fond"><span>Couleur</span><button type="button" data-t="none" aria-label="Neutre" title="Neutre"></button><button type="button" data-t="violet" aria-label="Violet doux" title="Violet doux"></button><button type="button" data-t="sable" aria-label="Sable" title="Sable"></button><button type="button" data-t="brume" aria-label="Brume" title="Brume"></button></div>
-  <div class="fbg" role="group" aria-label="Fond d'écran"><span>Fond</span><button type="button" data-bg="none">Aucun</button><button type="button" data-bg="grid">Quadrillage</button><button type="button" data-bg="dots">Points</button><button type="button" data-bg="cross">Croix</button></div>
-  <div class="fhd" role="group" aria-label="Contraste des titres de cartes"><span>Titres</span><button type="button" data-hc="0%">Aucun</button><button type="button" data-hc="2.5%">Doux</button><button type="button" data-hc="4.5%">Moyen</button><button type="button" data-hc="8%">Fort</button></div>
-  <div class="fpl" role="group" aria-label="Pastilles d'état des cartes"><span>Pastilles</span><button type="button" data-pl="1">Afficher</button><button type="button" data-pl="0">Masquer</button></div>
-  </article></div></div>
-
   <footer>
     <p class="fline"><span class="fdot" id="fDot" aria-hidden="true"></span><span id="fState">Données</span> · <span class="clock" id="kPage"></span> · <button id="refresh" type="button" aria-label="Actualiser" title="Actualiser"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.2 8A6.2 6.2 0 1 1 12.3 3.55"/><path d="M14.3 1.5v3.7h-3.7"/></svg><span>actualiser</span></button> <button id="fToggle" type="button" aria-expanded="false" aria-controls="fDetail" aria-label="Détail des sources"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></button></p>
     <div class="fwrap" id="fDetail" hidden><dl class="fdetail">
@@ -475,6 +468,14 @@ html.nopill .card-head .pill { display: none; }
       <dt>Métro</dt><dd><span class="clock" id="kMetro"></span></dd><dd class="src">Alertes MEL · une panne très récente peut ne pas y figurer encore</dd>
     </dl></div>
   </footer>
+    <div class="fopts" id="fOpts" aria-hidden="true" inert><div class="fin"><article class="card" id="cAff">
+      <div class="card-head"><h2>Affichage</h2></div>
+  <div class="fcol" role="group" aria-label="Couleur du fond"><span>Couleur</span><button type="button" data-t="none" aria-label="Neutre" title="Neutre"></button><button type="button" data-t="violet" aria-label="Violet doux" title="Violet doux"></button><button type="button" data-t="sable" aria-label="Sable" title="Sable"></button><button type="button" data-t="brume" aria-label="Brume" title="Brume"></button></div>
+  <div class="fbg" role="group" aria-label="Fond d'écran"><span>Fond</span><button type="button" data-bg="none">Aucun</button><button type="button" data-bg="grid">Quadrillage</button><button type="button" data-bg="dots">Points</button><button type="button" data-bg="cross">Croix</button></div>
+  <div class="fhd" role="group" aria-label="Contraste des titres de cartes"><span>Titres</span><button type="button" data-hc="0%">Aucun</button><button type="button" data-hc="2.5%">Doux</button><button type="button" data-hc="4.5%">Moyen</button><button type="button" data-hc="8%">Fort</button></div>
+  <div class="fpl" role="group" aria-label="Pastilles d'état des cartes"><span>Pastilles</span><button type="button" data-pl="1">Afficher</button><button type="button" data-pl="0">Masquer</button></div>
+  </article></div></div>
+
 </main>
 
 <script>
@@ -1433,13 +1434,14 @@ html.nopill .card-head .pill { display: none; }
       main.innerHTML = items.map(function (it) { return '<span class="vl">' + IC_WARN + it.t + "</span>"; }).join("");
       main.classList.toggle("multi", items.length > 1);
     }
+    function go(id, h) { return '<span class="vt" role="link" tabindex="0" data-go="' + id + '">' + h + "</span>"; }
     function build(compact) {
       var parts = [];
       var wi = windInfo(), hwi = wi && wi.head ? '<span class="hwi">' + IC_HW[wi.head] + "</span>" : "";
-      if (R.vlille && !R.vlille.off) parts.push(IC_BIKE + hwi + NB + R.vlille.bikes);
-      parts.push(busMin != null ? IC_BUS + NB + busMin + NB + "min" : IC_BUS + NB + (!loadedOnce ? "…" : R.busFail ? "Flux" + NB + "indisponible" : IC_NONE));
-      if (busMin != null && R.busFail) parts.push("Flux" + NB + "indisponible");
-      parts.push(mOld || (mAl && mAl.length) ? IC_TRAIN + NB + "<b>!</b>" : !R.alerts ? IC_TRAIN + NB + "?" : IC_TRAIN + NB + IC_OK);
+      if (R.vlille && !R.vlille.off) parts.push(go("cVlille", IC_BIKE + hwi + NB + R.vlille.bikes));
+      parts.push(go("cBus", busMin != null ? IC_BUS + NB + busMin + NB + "min" : IC_BUS + NB + (!loadedOnce ? "…" : R.busFail ? "Flux" + NB + "indisponible" : IC_NONE)));
+      if (busMin != null && R.busFail) parts.push(go("cBus", "Flux" + NB + "indisponible"));
+      parts.push(go("cMetro", mOld || (mAl && mAl.length) ? IC_TRAIN + NB + "<b>!</b>" : !R.alerts ? IC_TRAIN + NB + "?" : IC_TRAIN + NB + IC_OK));
       return parts.join('<span class="sep"></span>');
     }
     var lh = parseFloat(getComputedStyle(sub).lineHeight) || parseFloat(getComputedStyle(sub).fontSize) * 1.5;
@@ -1728,6 +1730,22 @@ html.nopill .card-head .pill { display: none; }
     pl = t.getAttribute("data-pl"); applyPl(pl); try { localStorage.setItem("tm_pills", pl); } catch (err) {}
   });
   window.__fopts = function () { return open; };
+})();
+</script>
+<script>
+/* Un appui sur une miniature du bandeau mène à la carte concernée, avec un défilement doux ; le titre vient se placer sous le bandeau. */
+(function () {
+  var sub = document.getElementById("vSub"); if (!sub) return;
+  function hdr() { return (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hdr")) || 0) + 0.5; }
+  function target(card) { return Math.max(0, Math.round(card.getBoundingClientRect().top + (window.pageYOffset || 0) - hdr())); }
+  function go(id) {
+    var card = document.getElementById(id); if (!card) return;
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: target(card), behavior: reduce ? "auto" : "smooth" });
+    setTimeout(function () { var t = target(card); if (Math.abs(t - (window.pageYOffset || 0)) > 2) window.scrollTo({ top: t, behavior: reduce ? "auto" : "smooth" }); }, 750);
+  }
+  sub.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest(".vt"); if (t) go(t.getAttribute("data-go")); });
+  sub.addEventListener("keydown", function (e) { if (e.key !== "Enter" && e.key !== " ") return; var t = e.target.closest && e.target.closest(".vt"); if (t) { e.preventDefault(); go(t.getAttribute("data-go")); } });
 })();
 </script>
 </body>
