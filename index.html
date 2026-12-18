@@ -365,6 +365,23 @@ html, body { overflow-x: clip; max-width: 100%; }
 .v-top { padding: calc(9px - 3px * var(--k2, 0)) 18px; background: color-mix(in srgb, currentColor 13%, transparent); border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
 .v-body { padding: calc(13px - 5px * var(--k2, 0)) 18px calc(15px - 7px * var(--k2, 0)); }
 .v-sub, .stk .v-sub { margin: 0; }
+
+/* Liseret blanc et coin fantôme : le fond de la carte s'arrête au bord intérieur, le titre épouse l'arrondi intérieur */
+.card { background-clip: padding-box; }
+.card-head { border-radius: 15px 15px 0 0; }
+.card-head.stuck { border-radius: 0; margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+.card-head.stuck::before { border-radius: 15px 15px 0 0; }
+/* Options d'aspect : cachées sous la page, révélées par un geste de plus vers le haut */
+.fopts { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .5s cubic-bezier(.22,.8,.3,1), opacity .4s ease; }
+.fopts.open { grid-template-rows: 1fr; opacity: 1; }
+.fopts > .fin { min-height: 0; overflow: hidden; transform: translateY(14px); transition: transform .5s cubic-bezier(.22,.8,.3,1); }
+.fopts.open > .fin { transform: none; }
+@media (prefers-reduced-motion: reduce) { .fopts, .fopts > .fin { transition: none; } }
+.fpl { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.fpl > span { margin-right: 2px; font-size: .74rem; color: var(--muted); }
+.fpl button { min-height: 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--muted); font: inherit; font-size: .74rem; -webkit-appearance: none; appearance: none; }
+.fpl button[aria-pressed="true"] { background: var(--surface); color: var(--ink); border-color: color-mix(in srgb, var(--ink) 35%, var(--line)); font-weight: 600; }
+html.nopill .card-head .pill { display: none; }
 </style>
 
 <main class="wrap">
@@ -443,9 +460,12 @@ html, body { overflow-x: clip; max-width: 100%; }
       <dt>Bus</dt><dd><span class="clock" id="kBus"></span></dd><dd class="src">Ilévia · temps réel · arrêt Chaufour, lignes 86, 88, L5, L91</dd>
       <dt>Métro</dt><dd><span class="clock" id="kMetro"></span></dd><dd class="src">Alertes MEL · une panne très récente peut ne pas y figurer encore</dd>
     </dl></div>
+    <div class="fopts" id="fOpts" aria-hidden="true" inert><div class="fin">
     <div class="fcol" role="group" aria-label="Couleur du fond"><span>Couleur</span><button type="button" data-t="none" aria-label="Neutre" title="Neutre"></button><button type="button" data-t="violet" aria-label="Violet doux" title="Violet doux"></button><button type="button" data-t="sable" aria-label="Sable" title="Sable"></button><button type="button" data-t="brume" aria-label="Brume" title="Brume"></button></div>
     <div class="fbg" role="group" aria-label="Fond d'écran"><span>Fond</span><button type="button" data-bg="none">Aucun</button><button type="button" data-bg="grid">Quadrillage</button><button type="button" data-bg="dots">Points</button><button type="button" data-bg="cross">Croix</button></div>
     <div class="fhd" role="group" aria-label="Contraste des titres de cartes"><span>Titres</span><button type="button" data-hc="0%">Aucun</button><button type="button" data-hc="2.5%">Doux</button><button type="button" data-hc="4.5%">Moyen</button><button type="button" data-hc="8%">Fort</button></div>
+    <div class="fpl" role="group" aria-label="Pastilles d'état des cartes"><span>Pastilles</span><button type="button" data-pl="1">Afficher</button><button type="button" data-pl="0">Masquer</button></div>
+    </div></div>
   </footer>
 </main>
 
@@ -1653,6 +1673,41 @@ html, body { overflow-x: clip; max-width: 100%; }
   addEventListener("resize", function () { if (!anim && box) { measure(); update(); } });
   window.__stk = function () { return { latched: latched, anim: anim, k1: k1, k2: k2, HF: HF, HC: HC, S: S }; };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setup); else setup();
+})();
+</script>
+<script>
+/* Options d'aspect : cachées par défaut ; un geste de plus vers le haut (en bas de page) les révèle, vers le bas les referme.
+   Interrupteur des pastilles d'état. */
+(function () {
+  var box = document.getElementById("fOpts"); if (!box) return;
+  var doc = document.documentElement, open = false, lock = 0;
+  function bottom() { return window.innerHeight + (window.pageYOffset || doc.scrollTop) >= doc.scrollHeight - 3; }
+  function stay() { var t0 = Date.now(); (function f() { window.scrollTo(0, doc.scrollHeight); if (Date.now() - t0 < 560) requestAnimationFrame(f); })(); }
+  function set(v) {
+    if (v === open || Date.now() < lock) return; open = v; lock = Date.now() + 600;
+    box.classList.toggle("open", v); box.setAttribute("aria-hidden", v ? "false" : "true"); if (v) box.removeAttribute("inert"); else box.setAttribute("inert", "");
+    if (v) stay();
+  }
+  var y0 = 0, b0 = false, done = false;
+  window.addEventListener("touchstart", function (e) { y0 = e.touches[0].clientY; b0 = bottom(); done = false; }, { passive: true });
+  window.addEventListener("touchmove", function (e) {
+    if (done || !b0) return; var dy = y0 - e.touches[0].clientY;
+    if (!open && dy > 45) { done = true; set(true); } else if (open && dy < -70) { done = true; set(false); }
+  }, { passive: true });
+  window.addEventListener("wheel", function (e) {
+    if (!bottom()) return; if (!open && e.deltaY > 30) set(true); else if (open && e.deltaY < -30) set(false);
+  }, { passive: true });
+  var pl = "1"; try { pl = localStorage.getItem("tm_pills") || "1"; } catch (e) {}
+  function applyPl(v) {
+    doc.classList.toggle("nopill", v === "0");
+    [].forEach.call(document.querySelectorAll(".fpl button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-pl") === v ? "true" : "false"); });
+  }
+  applyPl(pl);
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest(".fpl button"); if (!t) return;
+    pl = t.getAttribute("data-pl"); applyPl(pl); try { localStorage.setItem("tm_pills", pl); } catch (err) {}
+  });
+  window.__fopts = function () { return open; };
 })();
 </script>
 </body>
