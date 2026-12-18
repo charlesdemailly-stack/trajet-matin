@@ -376,7 +376,11 @@ html, body { overflow-x: clip; max-width: 100%; }
 .fopts.keep { grid-template-rows: 1fr; }
 .fopts.open { opacity: 1; }
 .fopts.snap { transition: none; }
-.fopts > .fin { min-height: 0; overflow: hidden; }
+.fopts > .fin { min-height: 0; overflow: clip; }
+.fopts .fin > .card { margin-top: 0; animation: none; }
+.fopts .fbg > span, .fopts .fhd > span { font-size: .74rem; color: var(--muted); }
+.fopts .fcol { margin-top: 10px; }
+.fopts .fbg, .fopts .fhd, .fopts .fpl { margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .fopts { transition: none; } }
 .fpl { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .fpl > span { margin-right: 2px; font-size: .74rem; color: var(--muted); }
@@ -453,6 +457,14 @@ html.nopill .card-head .pill { display: none; }
     </article>
   </div>
 
+    <div class="fopts" id="fOpts" aria-hidden="true" inert><div class="fin"><article class="card" id="cAff">
+      <div class="card-head"><h2>Affichage</h2></div>
+  <div class="fcol" role="group" aria-label="Couleur du fond"><span>Couleur</span><button type="button" data-t="none" aria-label="Neutre" title="Neutre"></button><button type="button" data-t="violet" aria-label="Violet doux" title="Violet doux"></button><button type="button" data-t="sable" aria-label="Sable" title="Sable"></button><button type="button" data-t="brume" aria-label="Brume" title="Brume"></button></div>
+  <div class="fbg" role="group" aria-label="Fond d'écran"><span>Fond</span><button type="button" data-bg="none">Aucun</button><button type="button" data-bg="grid">Quadrillage</button><button type="button" data-bg="dots">Points</button><button type="button" data-bg="cross">Croix</button></div>
+  <div class="fhd" role="group" aria-label="Contraste des titres de cartes"><span>Titres</span><button type="button" data-hc="0%">Aucun</button><button type="button" data-hc="2.5%">Doux</button><button type="button" data-hc="4.5%">Moyen</button><button type="button" data-hc="8%">Fort</button></div>
+  <div class="fpl" role="group" aria-label="Pastilles d'état des cartes"><span>Pastilles</span><button type="button" data-pl="1">Afficher</button><button type="button" data-pl="0">Masquer</button></div>
+  </article></div></div>
+
   <footer>
     <p class="fline"><span class="fdot" id="fDot" aria-hidden="true"></span><span id="fState">Données</span> · <span class="clock" id="kPage"></span> · <button id="refresh" type="button" aria-label="Actualiser" title="Actualiser"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.2 8A6.2 6.2 0 1 1 12.3 3.55"/><path d="M14.3 1.5v3.7h-3.7"/></svg><span>actualiser</span></button> <button id="fToggle" type="button" aria-expanded="false" aria-controls="fDetail" aria-label="Détail des sources"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></button></p>
     <div class="fwrap" id="fDetail" hidden><dl class="fdetail">
@@ -461,12 +473,6 @@ html.nopill .card-head .pill { display: none; }
       <dt>Bus</dt><dd><span class="clock" id="kBus"></span></dd><dd class="src">Ilévia · temps réel · arrêt Chaufour, lignes 86, 88, L5, L91</dd>
       <dt>Métro</dt><dd><span class="clock" id="kMetro"></span></dd><dd class="src">Alertes MEL · une panne très récente peut ne pas y figurer encore</dd>
     </dl></div>
-    <div class="fopts" id="fOpts" aria-hidden="true" inert><div class="fin">
-    <div class="fcol" role="group" aria-label="Couleur du fond"><span>Couleur</span><button type="button" data-t="none" aria-label="Neutre" title="Neutre"></button><button type="button" data-t="violet" aria-label="Violet doux" title="Violet doux"></button><button type="button" data-t="sable" aria-label="Sable" title="Sable"></button><button type="button" data-t="brume" aria-label="Brume" title="Brume"></button></div>
-    <div class="fbg" role="group" aria-label="Fond d'écran"><span>Fond</span><button type="button" data-bg="none">Aucun</button><button type="button" data-bg="grid">Quadrillage</button><button type="button" data-bg="dots">Points</button><button type="button" data-bg="cross">Croix</button></div>
-    <div class="fhd" role="group" aria-label="Contraste des titres de cartes"><span>Titres</span><button type="button" data-hc="0%">Aucun</button><button type="button" data-hc="2.5%">Doux</button><button type="button" data-hc="4.5%">Moyen</button><button type="button" data-hc="8%">Fort</button></div>
-    <div class="fpl" role="group" aria-label="Pastilles d'état des cartes"><span>Pastilles</span><button type="button" data-pl="1">Afficher</button><button type="button" data-pl="0">Masquer</button></div>
-    </div></div>
   </footer>
 </main>
 
