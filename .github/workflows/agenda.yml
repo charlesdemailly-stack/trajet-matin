@@ -1,0 +1,45 @@
+name: Agenda chiffré
+on:
+  push:
+    paths:
+      - ".github/workflows/agenda.yml"
+      - "tools/agenda.py"
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: agenda
+  cancel-in-progress: false
+jobs:
+  agenda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+      - name: Branche agenda
+        run: |
+          git clone --depth 1 --branch agenda "https://github.com/${GITHUB_REPOSITORY}" data 2>/dev/null || {
+            mkdir data && cd data && git init -q -b agenda && git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          }
+      - run: pip install icalendar recurring-ical-events cryptography
+      - name: Lire et chiffrer
+        env:
+          AGENDA_PASSPHRASE: ${{ secrets.AGENDA_PASSPHRASE }}
+          AGENDA_ICAL_URL: ${{ secrets.AGENDA_ICAL_URL }}
+          AGENDA_ICAL_URL_2: ${{ secrets.AGENDA_ICAL_URL_2 }}
+          AGENDA_ICAL_URL_3: ${{ secrets.AGENDA_ICAL_URL_3 }}
+        run: python3 main/tools/agenda.py data/agenda.enc.json
+      - name: Enregistrer
+        working-directory: data
+        run: |
+          git config user.name "agenda"
+          git config user.email "agenda@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -qm "Agenda $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" HEAD:agenda

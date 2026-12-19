@@ -390,6 +390,26 @@ html.nopill .card-head .pill { display: none; }
 .fcol > span, .fbg > span, .fhd > span, .fpl > span { font-weight: 700; }
 .vt { cursor: pointer; -webkit-tap-highlight-color: transparent; padding: 8px 4px; margin: -8px -4px; }
 .vl[data-go], .v-main[data-go] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* Carte Agenda */
+.ag-sec { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 0 8px; font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ag-sec small { font-size: .82rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.ag-sec:not(:first-child) { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.ag-row { display: grid; grid-template-columns: 64px 1fr; gap: 6px 14px; align-items: center; padding: 9px 12px 9px 12px; margin: 0 0 4px; border-left: 4px solid var(--line); border-radius: 4px 12px 12px 4px; }
+.ag-row.now { border-left-color: var(--good); background: var(--good-bg); }
+.ag-row.day { border-left-color: var(--warn); }
+.ag-t b { display: block; font-family: var(--font-display); font-size: 1.45rem; line-height: 1; font-weight: 700; }
+.ag-t span { display: block; margin-top: 3px; font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; color: var(--muted); }
+.ag-t b.j { font-family: inherit; font-size: .74rem; letter-spacing: .08em; font-weight: 600; color: var(--muted); }
+.ag-n { margin: 0; font-size: 1.05rem; font-weight: 500; line-height: 1.25; }
+.ag-l { margin: 2px 0 0; font-size: .92rem; color: var(--muted); }
+.ag-none, .ag-msg { margin: 4px 0 8px; color: var(--muted); font-size: .95rem; }
+.ag-lock { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.ag-lock input { flex: 1 1 160px; min-width: 0; padding: 9px 12px; font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+.ag-lock button { padding: 9px 16px; font: inherit; font-weight: 600; color: var(--surface); background: var(--accent); border: 0; border-radius: 10px; }
+.ag-err { color: var(--bad); }
+.ag-age { margin: 10px 0 0; font-size: .8rem; color: var(--muted); text-align: right; }
+#cAgenda .card-head + div { padding-top: 2px; }
 </style>
 
 <main class="wrap">
@@ -457,6 +477,10 @@ html.nopill .card-head .pill { display: none; }
         <iframe data-src="https://transportmel.fr/widget/arret?nom=Gare%20Lille%20Flandres&amp;lat=50.63769&amp;lon=3.07093&amp;lignes=M2" title="Prochains passages · Gare Lille Flandres · ligne 2" width="100%" height="205" scrolling="no" style="border:0;border-radius:16px;max-width:520px;display:block" loading="lazy"></iframe>
       </div>
       <!-- WIDGET-COMPARAISON-BOITE-FIN -->
+    </article>
+    <article class="card" id="cAgenda" data-state="off">
+      <div class="card-head"><h2>Agenda</h2><span class="pill" id="pAgenda">…</span></div>
+      <div id="agBody"><p class="ag-msg">Chargement…</p></div>
     </article>
   </div>
 
@@ -1763,6 +1787,75 @@ html.nopill .card-head .pill { display: none; }
   }
   sub.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-go]"); if (t) go(t.getAttribute("data-go")); });
   sub.addEventListener("keydown", function (e) { if (e.key !== "Enter" && e.key !== " ") return; var t = e.target.closest && e.target.closest("[data-go]"); if (t) { e.preventDefault(); go(t.getAttribute("data-go")); } });
+})();
+</script>
+<script>
+/* Carte Agenda : le fichier publié est chiffré (AES-GCM) ; la phrase de passe est saisie une seule fois sur cet appareil. */
+(function () {
+  var URL0 = "https://raw.githubusercontent.com/charlesdemailly-stack/trajet-matin/agenda/agenda.enc.json";
+  var card = document.getElementById("cAgenda"), body = document.getElementById("agBody"), pill = document.getElementById("pAgenda");
+  if (!card) return;
+  var raw = null, cache = null;
+  function lsGet() { try { return localStorage.getItem("tm_agk"); } catch (e) { return null; } }
+  function lsSet(v) { try { localStorage.setItem("tm_agk", v); } catch (e) {} }
+  function norm(p) { return p.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); }
+  function b64(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function decrypt(f, pass) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey("raw", enc.encode(norm(pass)), "PBKDF2", false, ["deriveKey"]).then(function (m) {
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(f.salt), iterations: f.iter, hash: "SHA-256" }, m, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    }).then(function (k) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(f.iv) }, k, b64(f.ct)); })
+      .then(function (p) { return JSON.parse(new TextDecoder().decode(p)); });
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function hm(d) { return ("0" + d.getHours()).slice(-2) + "h" + ("0" + d.getMinutes()).slice(-2); }
+  function ymd(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  function setPill(txt, st) { pill.textContent = txt; card.setAttribute("data-state", st); }
+  function lockUI(msg, err) {
+    setPill("Verrouillé", "off");
+    body.innerHTML = '<p class="ag-msg' + (err ? " ag-err" : "") + '">' + esc(msg) + '</p><form class="ag-lock"><input type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Phrase de passe" aria-label="Phrase de passe de l\'agenda"><button type="submit">Déverrouiller</button></form>';
+    body.querySelector("form").addEventListener("submit", function (e) {
+      e.preventDefault(); var v = body.querySelector("input").value; if (!v.trim()) return;
+      body.querySelector("button").disabled = true;
+      decrypt(raw, v).then(function (d) { lsSet(norm(v)); render(d, raw.updated); }, function () { lockUI("Phrase de passe incorrecte.", true); });
+    });
+  }
+  function render(d, upd) {
+    var now = new Date(), evening = now.getHours() >= 20, base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var days = evening ? [1, 2] : [0, 1], ev = d.events.map(function (e) {
+      return e.a ? { a: 1, d: e.d, d2: e.d2, t: e.t, l: e.l } : { s: new Date(e.s), e: new Date(e.e), t: e.t, l: e.l };
+    });
+    var ongoing = null, next = null, html = "";
+    days.forEach(function (n) {
+      var day = new Date(base.getFullYear(), base.getMonth(), base.getDate() + n), key = ymd(day), list = ev.filter(function (e) {
+        if (e.a) return e.d <= key && key <= e.d2;
+        return ymd(e.s) === key && (n > 0 || e.e > now);
+      });
+      list.sort(function (a, b) { return (a.a ? 0 : 1) - (b.a ? 0 : 1) || (a.s && b.s ? a.s - b.s : 0); });
+      var lab = n === 0 ? "Aujourd\u2019hui \u00b7 reste" : (n === 1 ? "Demain" : "Après-demain") + " \u00b7 " + JOURS[day.getDay()] + " " + day.getDate();
+      var cnt = n === 0 ? (list.length ? list.length + " à venir" : "") : (list.length ? list.length + (list.length > 1 ? " événements" : " événement") : "");
+      html += '<div class="ag-sec"><span>' + lab + "</span><small>" + cnt + "</small></div>";
+      if (!list.length) html += '<p class="ag-none">Rien de prévu</p>';
+      list.forEach(function (e) {
+        if (e.a) { html += '<div class="ag-row day"><div class="ag-t"><b class="j">JOURNÉE</b></div><div class="ag-x"><p class="ag-n">' + esc(e.t) + "</p>" + (e.l ? '<p class="ag-l">' + esc(e.l) + "</p>" : "") + "</div></div>"; return; }
+        var on = n === 0 && e.s <= now && now < e.e; if (on) ongoing = e; else if (n === 0 && !next && e.s > now) next = e;
+        html += '<div class="ag-row' + (on ? " now" : "") + '"><div class="ag-t"><b>' + hm(e.s) + "</b><span>" + hm(e.e) + '</span></div><div class="ag-x"><p class="ag-n">' + esc(e.t) + "</p>" + (e.l ? '<p class="ag-l">' + esc(e.l) + "</p>" : "") + "</div></div>";
+      });
+    });
+    var age = (Date.now() - new Date(upd).getTime()) / 3600000;
+    if (age > 1.5) html += '<p class="ag-age">Mis à jour il y a ' + Math.round(age) + " h</p>";
+    body.innerHTML = html;
+    if (ongoing) setPill("En cours", "ok"); else if (next) setPill("Prochain \u00b7 " + hm(next.s), "off"); else setPill(evening ? "Demain" : "Rien à venir", "off");
+  }
+  function load() {
+    fetch(URL0 + "?t=" + Math.floor(Date.now() / 300000), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (f) {
+      raw = f; var k = lsGet(); if (!k) return lockUI("Saisis ta phrase de passe, une seule fois sur cet appareil.", false);
+      return decrypt(f, k).then(function (d) { cache = d; render(d, f.updated); }, function () { lockUI("La phrase de passe a changé : saisis-la à nouveau.", true); });
+    }).catch(function () { if (cache) return; setPill("Indisponible", "off"); body.innerHTML = '<p class="ag-msg">Agenda en préparation ou hors ligne.</p>'; });
+  }
+  load(); setInterval(load, 300000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
 })();
 </script>
 </body>
